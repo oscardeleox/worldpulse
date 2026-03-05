@@ -1,0 +1,227 @@
+/* ── Base ─────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+               Helvetica, Arial, sans-serif;
+  background: #000;
+  color: #e7e9ea;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Layout ───────────────────────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background: #000;
+}
+
+/* ── Top bar ──────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 16px;
+  height: 53px;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #2f3336;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  display: flex;
+  align-items: center;
+  color: #fff;
+}
+
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e7e9ea;
+  letter-spacing: -0.01em;
+}
+
+/* ── Time filter pills ────────────────────────────────────────────────── */
+.time-filters {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-btn {
+  padding: 0 16px;
+  height: 32px;
+  border-radius: 9999px;
+  border: 1px solid #536471;
+  background: transparent;
+  color: #71767b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.filter-btn:hover {
+  border-color: #1d9bf0;
+  color: #1d9bf0;
+  background: rgba(29, 155, 240, 0.1);
+}
+
+.filter-btn.active {
+  border-color: #1d9bf0;
+  color: #1d9bf0;
+  background: rgba(29, 155, 240, 0.1);
+}
+
+/* ── Status ───────────────────────────────────────────────────────────── */
+.topbar-status {
+  margin-left: auto;
+}
+
+.status-indicator {
+  font-size: 13px;
+  color: #71767b;
+  font-weight: 400;
+}
+
+.status-indicator.loading {
+  color: #1d9bf0;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.status-indicator.error {
+  color: #f4212e;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+
+/* ── Map ──────────────────────────────────────────────────────────────── */
+.map-container {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Mapbox popup shell ───────────────────────────────────────────────── */
+:global(.wp-popup .mapboxgl-popup-content) {
+  background: #000;
+  border: 1px solid #2f3336;
+  border-radius: 16px;
+  padding: 0;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+  color: #e7e9ea;
+  overflow: hidden;
+}
+
+:global(.wp-popup .mapboxgl-popup-close-button) {
+  display: none; /* we embed our own close feel via the card layout */
+}
+
+:global(.wp-popup .mapboxgl-popup-tip) {
+  border-top-color: #2f3336;
+}
+
+/* ── Tweet card (inside popup) ────────────────────────────────────────── */
+.wp-tweet-card {
+  width: 300px;
+  padding: 16px;
+  cursor: default;
+}
+
+.wp-tweet-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.wp-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  letter-spacing: -0.01em;
+}
+
+.wp-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.wp-display-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #e7e9ea;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wp-handle {
+  font-size: 14px;
+  color: #71767b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wp-x-badge {
+  margin-left: auto;
+  color: #fff;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.wp-tweet-body {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #e7e9ea;
+  word-break: break-word;
+  margin-bottom: 12px;
+}
+
+.wp-tweet-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #2f3336;
+}
+
+.wp-tweet-time {
+  font-size: 13px;
+  color: #71767b;
+}
+
+.wp-tweet-dot {
+  font-size: 13px;
+  color: #71767b;
+}
+
+.wp-tweet-source {
+  font-size: 13px;
+  color: #1d9bf0;
+  font-weight: 700;
+}
