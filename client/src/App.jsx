@@ -600,9 +600,9 @@ function AuthedApp() {
     if (map.current?.isStyleLoaded()) fetchTweets()
   }, [timeWindow, customActive, customFrom, customTo, fetchTweets])
 
-  /** Geocodes the search input via Mapbox and flies the map to the result.
-   *  If the destination is far away, zooms out to globe level first for a
-   *  dramatic arc effect, then zooms back in. Nearby destinations fly directly. */
+  /** Geocodes the search input via Mapbox and performs a cinematic flyTo.
+   *  Uses Mapbox's built-in curve parameter to create a smooth zoom-out arc
+   *  across the globe, then zooms into the destination — all in one animation. */
   const handleSearch = (e) => {
     e.preventDefault()
     const q = searchInput.trim()
@@ -613,25 +613,21 @@ function AuthedApp() {
     )
       .then((r) => r.json())
       .then((res) => {
-        if (res.features?.length > 0) {
-          const [lng, lat] = res.features[0].center
-          const cur = map.current.getCenter()
-          // Rough great-circle distance in degrees
-          const dLng = Math.abs(cur.lng - lng)
-          const dLat = Math.abs(cur.lat - lat)
-          const dist = Math.sqrt(dLng * dLng + dLat * dLat)
+        if (!res.features?.length) return
+        const [lng, lat] = res.features[0].center
+        const cur = map.current.getCenter()
+        const dLng = Math.abs(cur.lng - lng)
+        const dLat = Math.abs(cur.lat - lat)
+        const dist = Math.sqrt(dLng * dLng + dLat * dLat)
 
-          if (dist < 15) {
-            // Close — fly directly
-            map.current.flyTo({ center: [lng, lat], zoom: 5, duration: 1800 })
-          } else {
-            // Far — zoom out to globe, then fly in
-            map.current.flyTo({ center: cur, zoom: 1.5, duration: 1200 })
-            setTimeout(() => {
-              map.current?.flyTo({ center: [lng, lat], zoom: 5, duration: 2200 })
-            }, 1300)
-          }
-        }
+        // Single flyTo call — curve controls the zoom-out arc height
+        map.current.flyTo({
+          center: [lng, lat],
+          zoom: 5,
+          speed: dist < 15 ? 1.2 : 0.8,
+          curve: dist < 15 ? 1.2 : 1.5,
+          essential: true,
+        })
       })
       .catch(() => {})
   }
