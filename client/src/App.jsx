@@ -7,27 +7,72 @@ import './App.css'
 const TIME_WINDOWS = ['1H', '3H', '24H', '7D']
 const DEBOUNCE_MS = 600
 
-// X logo SVG (official mark)
+// ---------------------------------------------------------------------------
+// Icons
+// ---------------------------------------------------------------------------
 const XLogo = ({ size = 20 }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-label="X">
     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
   </svg>
 )
 
-// Deterministic avatar color from authorId
-const AVATAR_COLORS = ['#1d9bf0', '#00ba7c', '#ff7a00', '#f91880', '#7856ff', '#ffd400']
-function avatarColor(authorId) {
-  let hash = 0
-  for (const c of (authorId || '')) hash = (hash * 31 + c.charCodeAt(0)) & 0xffffffff
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length]
-}
-function avatarLetter(authorId) {
-  return (authorId || 'U')[0].toUpperCase()
-}
+const HeartIcon = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+    <path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z" />
+  </svg>
+)
+
+const RetweetIcon = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+    <path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z" />
+  </svg>
+)
+
+const SearchIcon = () => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+    <path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5zm-8.5 6.5c0-4.694 3.806-8.5 8.5-8.5s8.5 3.806 8.5 8.5c0 1.986-.682 3.815-1.814 5.262l4.276 4.276-1.414 1.414-4.276-4.276c-1.447 1.132-3.276 1.814-5.272 1.814-4.694 0-8.5-3.806-8.5-8.5z" />
+  </svg>
+)
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+const AVATAR_GRADIENTS = [
+  ['#1d9bf0', '#0057b8'],
+  ['#00ba7c', '#00695c'],
+  ['#ff7a00', '#c62828'],
+  ['#f91880', '#6a1b9a'],
+  ['#7856ff', '#1565c0'],
+  ['#ffd400', '#e65100'],
+]
+
+function hashStr(s) {
+  let h = 0
+  for (const c of String(s || '')) h = (h * 31 + c.charCodeAt(0)) & 0xffffffff
+  return h
+}
+
+function avatarGradient(authorId) {
+  const [a, b] = AVATAR_GRADIENTS[Math.abs(hashStr(authorId)) % AVATAR_GRADIENTS.length]
+  return `linear-gradient(135deg, ${a}, ${b})`
+}
+
+function avatarLetter(authorId) {
+  return (authorId || 'U')[0].toUpperCase()
+}
+
+function fakeStats(authorId, text) {
+  const h = hashStr(String(authorId) + String(text))
+  const likes = 12 + Math.abs(h) % 3200
+  const retweets = 1 + Math.abs(h >> 6) % 800
+  return { likes, retweets }
+}
+
+function formatNum(n) {
+  if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K'
+  return String(n)
+}
+
 function debounce(fn, ms) {
   let timer
   return (...args) => {
@@ -40,10 +85,18 @@ function timeAgo(iso) {
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
   if (m < 1) return 'just now'
-  if (m < 60) return `${m}m ago`
+  if (m < 60) return `${m}m`
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h ago`
-  return `${Math.floor(h / 24)}d ago`
+  if (h < 24) return `${h}h`
+  return `${Math.floor(h / 24)}d`
+}
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
 }
 
 // ---------------------------------------------------------------------------
@@ -63,6 +116,34 @@ function addTweetLayers(map) {
     clusterRadius: 50,
   })
 
+  // Outer glow halo
+  map.addLayer({
+    id: 'cluster-glow-outer',
+    type: 'circle',
+    source: SOURCE_ID,
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': '#1d9bf0',
+      'circle-radius': ['step', ['get', 'point_count'], 42, 10, 58, 30, 74],
+      'circle-opacity': 0.07,
+      'circle-blur': 1,
+    },
+  })
+
+  // Inner glow halo
+  map.addLayer({
+    id: 'cluster-glow-inner',
+    type: 'circle',
+    source: SOURCE_ID,
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': '#1d9bf0',
+      'circle-radius': ['step', ['get', 'point_count'], 30, 10, 44, 30, 58],
+      'circle-opacity': 0.14,
+      'circle-blur': 0.6,
+    },
+  })
+
   // Cluster circles
   map.addLayer({
     id: CLUSTER_LAYER,
@@ -71,10 +152,10 @@ function addTweetLayers(map) {
     filter: ['has', 'point_count'],
     paint: {
       'circle-color': '#1d9bf0',
-      'circle-radius': ['step', ['get', 'point_count'], 18, 10, 26, 30, 34],
-      'circle-opacity': 0.95,
-      'circle-stroke-width': 2,
-      'circle-stroke-color': 'rgba(255,255,255,0.15)',
+      'circle-radius': ['step', ['get', 'point_count'], 20, 10, 28, 30, 36],
+      'circle-opacity': 1,
+      'circle-stroke-width': 1.5,
+      'circle-stroke-color': 'rgba(255,255,255,0.22)',
     },
   })
 
@@ -92,6 +173,20 @@ function addTweetLayers(map) {
     paint: { 'text-color': '#ffffff' },
   })
 
+  // Individual dot glow
+  map.addLayer({
+    id: 'point-glow',
+    type: 'circle',
+    source: SOURCE_ID,
+    filter: ['!', ['has', 'point_count']],
+    paint: {
+      'circle-color': '#1d9bf0',
+      'circle-radius': 16,
+      'circle-opacity': 0.12,
+      'circle-blur': 1,
+    },
+  })
+
   // Individual tweet dots
   map.addLayer({
     id: UNCLUSTERED_LAYER,
@@ -102,10 +197,45 @@ function addTweetLayers(map) {
       'circle-color': '#1d9bf0',
       'circle-radius': 7,
       'circle-stroke-width': 2,
-      'circle-stroke-color': 'rgba(255,255,255,0.25)',
+      'circle-stroke-color': 'rgba(255,255,255,0.3)',
       'circle-opacity': 1,
     },
   })
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar tweet card (React)
+// ---------------------------------------------------------------------------
+function SidebarTweetCard({ tweet, index }) {
+  const { text, authorId, createdAt } = tweet
+  const bg = avatarGradient(authorId)
+  const letter = avatarLetter(authorId)
+  const handle = String(authorId).toLowerCase().replace(/\s+/g, '_').replace(/_\d+$/, '')
+  const displayName = handle.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  const { likes, retweets } = fakeStats(authorId, text)
+  const searchUrl = `https://x.com/search?q=${encodeURIComponent((text || '').slice(0, 60))}`
+
+  return (
+    <article className="stc" style={{ animationDelay: `${index * 35}ms` }}>
+      <div className="stc-header">
+        <div className="stc-avatar" style={{ background: bg }}>{letter}</div>
+        <div className="stc-user">
+          <span className="stc-name">{displayName}</span>
+          <span className="stc-handle">@{handle}</span>
+        </div>
+        <div className="stc-x-logo"><XLogo size={15} /></div>
+      </div>
+      <p className="stc-body">{text}</p>
+      <div className="stc-footer">
+        <span className="stc-stat stc-rt"><RetweetIcon />{formatNum(retweets)}</span>
+        <span className="stc-stat stc-lk"><HeartIcon />{formatNum(likes)}</span>
+        <span className="stc-age">{timeAgo(createdAt)}</span>
+        <a className="stc-view" href={searchUrl} target="_blank" rel="noopener noreferrer">
+          View on X
+        </a>
+      </div>
+    </article>
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -115,14 +245,16 @@ export default function App() {
   const mapContainer = useRef(null)
   const map = useRef(null)
   const popup = useRef(null)
+  const mapboxTokenRef = useRef(null)
 
   const [timeWindow, setTimeWindow] = useState('1H')
-  const [selectedTweet, setSelectedTweet] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [tweetCount, setTweetCount] = useState(0)
+  const [sidebar, setSidebar] = useState({ open: false, tweets: [], label: '' })
+  const [hoverLabel, setHoverLabel] = useState(null)
+  const [searchInput, setSearchInput] = useState('')
 
-  // Stable ref for timeWindow so event listeners stay current
   const timeWindowRef = useRef(timeWindow)
   useEffect(() => { timeWindowRef.current = timeWindow }, [timeWindow])
 
@@ -132,7 +264,6 @@ export default function App() {
   const fetchTweets = useCallback(async () => {
     if (!map.current) return
     const bounds = map.current.getBounds()
-
     setLoading(true)
     setError(null)
     try {
@@ -145,12 +276,7 @@ export default function App() {
           timeWindow: timeWindowRef.current,
         },
       })
-
-      const geojson = {
-        type: 'FeatureCollection',
-        features: data.tweets ?? [],
-      }
-
+      const geojson = { type: 'FeatureCollection', features: data.tweets ?? [] }
       if (map.current.getSource(SOURCE_ID)) {
         map.current.getSource(SOURCE_ID).setData(geojson)
       }
@@ -160,12 +286,10 @@ export default function App() {
     } finally {
       setLoading(false)
     }
-  }, []) // intentionally empty — uses ref for timeWindow
+  }, [])
 
   const debouncedFetch = useRef(debounce(fetchTweets, DEBOUNCE_MS))
-  useEffect(() => {
-    debouncedFetch.current = debounce(fetchTweets, DEBOUNCE_MS)
-  }, [fetchTweets])
+  useEffect(() => { debouncedFetch.current = debounce(fetchTweets, DEBOUNCE_MS) }, [fetchTweets])
 
   // ------------------------------------------------------------------
   // Initialise map
@@ -178,6 +302,7 @@ export default function App() {
         const { data } = await axios.get('/api/config')
         if (!mounted) return
 
+        mapboxTokenRef.current = data.mapboxToken
         mapboxgl.accessToken = data.mapboxToken
 
         map.current = new mapboxgl.Map({
@@ -194,7 +319,7 @@ export default function App() {
         popup.current = new mapboxgl.Popup({
           closeButton: true,
           closeOnClick: false,
-          maxWidth: '320px',
+          maxWidth: '340px',
           className: 'wp-popup',
         })
 
@@ -212,94 +337,123 @@ export default function App() {
 
         map.current.on('moveend', () => debouncedFetch.current())
 
-        // Expand cluster on click
+        // Country hover label
+        map.current.on('mousemove', (e) => {
+          const features = map.current.queryRenderedFeatures(e.point, { layers: ['country-label'] })
+          if (features.length > 0) {
+            const name = features[0].properties.name_en || features[0].properties.name
+            if (name) {
+              setHoverLabel({ name, x: e.originalEvent.clientX, y: e.originalEvent.clientY })
+              return
+            }
+          }
+          setHoverLabel(null)
+        })
+        map.current.on('mouseout', () => setHoverLabel(null))
+
+        // Cluster click → sidebar
         map.current.on('click', CLUSTER_LAYER, (e) => {
-          const features = map.current.queryRenderedFeatures(e.point, {
-            layers: [CLUSTER_LAYER],
-          })
-          const clusterId = features[0].properties.cluster_id
-          map.current.getSource(SOURCE_ID).getClusterExpansionZoom(clusterId, (err, zoom) => {
-            if (err) return
-            map.current.easeTo({
-              center: features[0].geometry.coordinates,
-              zoom,
-            })
-          })
+          const features = map.current.queryRenderedFeatures(e.point, { layers: [CLUSTER_LAYER] })
+          const feature = features[0]
+          const clusterId = feature.properties.cluster_id
+          const count = feature.properties.point_count
+          map.current.getSource(SOURCE_ID).getClusterLeaves(
+            clusterId, Math.min(count, 50), 0,
+            (err, leaves) => {
+              if (err) return
+              setSidebar({
+                open: true,
+                tweets: leaves.map((l) => l.properties),
+                label: `${count} post${count !== 1 ? 's' : ''} in this area`,
+              })
+            }
+          )
         })
 
-        // Show popup on individual tweet click
+        // Individual tweet → popup
         map.current.on('click', UNCLUSTERED_LAYER, (e) => {
           const feature = e.features[0]
           const coords = feature.geometry.coordinates.slice()
           const { text, authorId, createdAt } = feature.properties
 
-          setSelectedTweet({ text, authorId, createdAt, coords })
-
+          const bg = avatarGradient(authorId)
           const letter = avatarLetter(authorId)
-          const bg = avatarColor(authorId)
-          const handle = String(authorId).toLowerCase().replace(/\s+/g, '_')
-          const displayName = handle
-            .replace(/_\d+$/, '')
-            .replace(/_/g, ' ')
-            .replace(/\b\w/g, (c) => c.toUpperCase())
+          const handle = String(authorId).toLowerCase().replace(/\s+/g, '_').replace(/_\d+$/, '')
+          const displayName = handle.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+          const { likes, retweets } = fakeStats(authorId, text)
+          const searchUrl = escapeHtml(
+            `https://x.com/search?q=${encodeURIComponent((text || '').slice(0, 60))}`
+          )
 
           popup.current
             .setLngLat(coords)
-            .setHTML(
-              `<div class="wp-tweet-card">
+            .setHTML(`
+              <div class="wp-tweet-card">
                 <div class="wp-tweet-header">
-                  <div class="wp-avatar" style="background:${bg}">${escapeHtml(letter)}</div>
+                  <div class="wp-avatar" style="background:${escapeHtml(bg)}">${escapeHtml(letter)}</div>
                   <div class="wp-user-info">
                     <span class="wp-display-name">${escapeHtml(displayName)}</span>
                     <span class="wp-handle">@${escapeHtml(handle)}</span>
                   </div>
                   <div class="wp-x-badge">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.748l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                     </svg>
                   </div>
                 </div>
                 <p class="wp-tweet-body">${escapeHtml(text)}</p>
-                <div class="wp-tweet-footer">
-                  <span class="wp-tweet-time">${timeAgo(createdAt)}</span>
-                  <span class="wp-tweet-dot">·</span>
-                  <span class="wp-tweet-source">WorldPulse</span>
+                <div class="wp-tweet-stats">
+                  <span class="wp-stat wp-stat-rt">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg>
+                    ${escapeHtml(formatNum(retweets))}
+                  </span>
+                  <span class="wp-stat wp-stat-lk">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"/></svg>
+                    ${escapeHtml(formatNum(likes))}
+                  </span>
+                  <span class="wp-tweet-time">${escapeHtml(timeAgo(createdAt))}</span>
                 </div>
-              </div>`
-            )
+                <a class="wp-view-btn" href="${searchUrl}" target="_blank" rel="noopener noreferrer">View on X</a>
+              </div>
+            `)
             .addTo(map.current)
         })
 
-        map.current.on('mouseenter', CLUSTER_LAYER, () => {
-          map.current.getCanvas().style.cursor = 'pointer'
-        })
-        map.current.on('mouseleave', CLUSTER_LAYER, () => {
-          map.current.getCanvas().style.cursor = ''
-        })
-        map.current.on('mouseenter', UNCLUSTERED_LAYER, () => {
-          map.current.getCanvas().style.cursor = 'pointer'
-        })
-        map.current.on('mouseleave', UNCLUSTERED_LAYER, () => {
-          map.current.getCanvas().style.cursor = ''
-        })
+        map.current.on('mouseenter', CLUSTER_LAYER, () => { map.current.getCanvas().style.cursor = 'pointer' })
+        map.current.on('mouseleave', CLUSTER_LAYER, () => { map.current.getCanvas().style.cursor = '' })
+        map.current.on('mouseenter', UNCLUSTERED_LAYER, () => { map.current.getCanvas().style.cursor = 'pointer' })
+        map.current.on('mouseleave', UNCLUSTERED_LAYER, () => { map.current.getCanvas().style.cursor = '' })
       } catch (err) {
         if (mounted) setError('Could not connect to server. Is the backend running?')
       }
     }
 
     init()
-    return () => {
-      mounted = false
-      map.current?.remove()
-    }
-  }, []) // run once
+    return () => { mounted = false; map.current?.remove() }
+  }, [])
 
-  // Re-fetch when time window changes
   useEffect(() => {
-    if (map.current?.isStyleLoaded()) {
-      fetchTweets()
-    }
+    if (map.current?.isStyleLoaded()) fetchTweets()
   }, [timeWindow, fetchTweets])
+
+  // Location search via Mapbox Geocoding
+  const handleSearch = (e) => {
+    e.preventDefault()
+    const q = searchInput.trim()
+    if (!q || !mapboxTokenRef.current) return
+    fetch(
+      `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json` +
+      `?access_token=${mapboxTokenRef.current}&types=country,region,place,locality&limit=1`
+    )
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.features?.length > 0) {
+          const [lng, lat] = res.features[0].center
+          map.current?.flyTo({ center: [lng, lat], zoom: 5, duration: 1800 })
+        }
+      })
+      .catch(() => {})
+  }
 
   return (
     <div className="app">
@@ -308,6 +462,17 @@ export default function App() {
           <span className="brand-icon"><XLogo size={22} /></span>
           <span className="brand-name">WorldPulse</span>
         </div>
+
+        <form className="search-form" onSubmit={handleSearch}>
+          <span className="search-icon"><SearchIcon /></span>
+          <input
+            className="search-input"
+            type="text"
+            placeholder="Search location…"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+        </form>
 
         <nav className="time-filters" aria-label="Time window">
           {TIME_WINDOWS.map((tw) => (
@@ -322,25 +487,53 @@ export default function App() {
         </nav>
 
         <div className="topbar-status">
-          {loading && <span className="status-indicator loading">Fetching…</span>}
+          {loading && (
+            <span className="status-indicator loading">
+              <span className="ld" /><span className="ld" /><span className="ld" />
+            </span>
+          )}
           {!loading && !error && (
             <span className="status-indicator">
-              {tweetCount} post{tweetCount !== 1 ? 's' : ''} in view
+              <span className="status-count">{tweetCount}</span>
+              {' '}post{tweetCount !== 1 ? 's' : ''} in view
             </span>
           )}
           {error && <span className="status-indicator error">{error}</span>}
         </div>
       </header>
 
-      <div ref={mapContainer} className="map-container" />
+      <div className="map-wrap">
+        <div ref={mapContainer} className="map-container" />
+
+        {hoverLabel && (
+          <div className="region-label" style={{ left: hoverLabel.x + 14, top: hoverLabel.y - 10 }}>
+            {hoverLabel.name}
+          </div>
+        )}
+
+        <aside className={`sidebar ${sidebar.open ? 'sidebar--open' : ''}`}>
+          <div className="sidebar-head">
+            <div className="sidebar-title">
+              <XLogo size={15} />
+              <span>{sidebar.label}</span>
+            </div>
+            <button
+              className="sidebar-close"
+              onClick={() => setSidebar((s) => ({ ...s, open: false }))}
+              aria-label="Close panel"
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z" />
+              </svg>
+            </button>
+          </div>
+          <div className="sidebar-body">
+            {sidebar.tweets.map((tweet, i) => (
+              <SidebarTweetCard key={i} tweet={tweet} index={i} />
+            ))}
+          </div>
+        </aside>
+      </div>
     </div>
   )
-}
-
-function escapeHtml(str) {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
 }
