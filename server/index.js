@@ -10,6 +10,21 @@ app.use(cors())
 app.use(express.json())
 
 // ---------------------------------------------------------------------------
+// Auth — validates site password
+// ---------------------------------------------------------------------------
+app.post('/api/auth', (req, res) => {
+  const { password } = req.body
+  const sitePassword = process.env.SITE_PASSWORD
+  if (!sitePassword) {
+    return res.json({ ok: true })
+  }
+  if (password === sitePassword) {
+    return res.json({ ok: true })
+  }
+  res.status(401).json({ ok: false, error: 'Incorrect password' })
+})
+
+// ---------------------------------------------------------------------------
 // Config — exposes the public Mapbox token to the frontend without bundling
 // it into client source code.
 // ---------------------------------------------------------------------------

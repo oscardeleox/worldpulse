@@ -3,6 +3,7 @@
   "outputDirectory": "client/dist",
   "framework": null,
   "rewrites": [
+    { "source": "/api/auth", "destination": "/api/auth" },
     { "source": "/api/config", "destination": "/api/config" },
     { "source": "/api/tweets", "destination": "/api/tweets" },
     { "source": "/(.*)", "destination": "/index.html" }

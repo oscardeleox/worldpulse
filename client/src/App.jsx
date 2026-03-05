@@ -252,9 +252,86 @@ function SidebarTweetCard({ tweet, index }) {
 }
 
 // ---------------------------------------------------------------------------
+// Login screen
+// ---------------------------------------------------------------------------
+function LoginScreen({ onAuth }) {
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setError('')
+    setLoading(true)
+    try {
+      const { data } = await axios.post('/api/auth', { password })
+      if (data.ok) {
+        sessionStorage.setItem('wp_auth', password)
+        onAuth()
+      }
+    } catch (err) {
+      setError(err.response?.data?.error || 'Authentication failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="login-screen">
+      <div className="login-card">
+        <div className="login-logo">
+          <XLogo size={40} />
+        </div>
+        <h1 className="login-title">WorldPulse</h1>
+        <p className="login-subtitle">Enter password to continue</p>
+        <form className="login-form" onSubmit={handleSubmit}>
+          <input
+            className="login-input"
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoFocus
+          />
+          <button className="login-btn" type="submit" disabled={loading || !password}>
+            {loading ? 'Verifying...' : 'Sign in'}
+          </button>
+          {error && <p className="login-error">{error}</p>}
+        </form>
+      </div>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 export default function App() {
+  const [authed, setAuthed] = useState(() => !!sessionStorage.getItem('wp_auth'))
+  const [authChecked, setAuthChecked] = useState(false)
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem('wp_auth')
+    if (!stored) {
+      setAuthChecked(true)
+      return
+    }
+    axios.post('/api/auth', { password: stored })
+      .then(({ data }) => {
+        if (data.ok) setAuthed(true)
+        else sessionStorage.removeItem('wp_auth')
+      })
+      .catch(() => sessionStorage.removeItem('wp_auth'))
+      .finally(() => setAuthChecked(true))
+  }, [])
+
+  if (!authChecked) return null
+  if (!authed) return <LoginScreen onAuth={() => setAuthed(true)} />
+
+  return <AuthedApp />
+}
+
+function AuthedApp() {
   const mapContainer = useRef(null)
   const map = useRef(null)
   const popup = useRef(null)
