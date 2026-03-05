@@ -600,11 +600,13 @@ function AuthedApp() {
     if (map.current?.isStyleLoaded()) fetchTweets()
   }, [timeWindow, customActive, customFrom, customTo, fetchTweets])
 
-  /** Geocodes the search input via Mapbox and flies the map to the result */
+  /** Geocodes the search input via Mapbox and flies the map to the result.
+   *  If the destination is far away, zooms out to globe level first for a
+   *  dramatic arc effect, then zooms back in. Nearby destinations fly directly. */
   const handleSearch = (e) => {
     e.preventDefault()
     const q = searchInput.trim()
-    if (!q || !mapboxTokenRef.current) return
+    if (!q || !mapboxTokenRef.current || !map.current) return
     fetch(
       `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(q)}.json` +
       `?access_token=${mapboxTokenRef.current}&types=country,region,place,locality&limit=1`
@@ -613,7 +615,22 @@ function AuthedApp() {
       .then((res) => {
         if (res.features?.length > 0) {
           const [lng, lat] = res.features[0].center
-          map.current?.flyTo({ center: [lng, lat], zoom: 5, duration: 1800 })
+          const cur = map.current.getCenter()
+          // Rough great-circle distance in degrees
+          const dLng = Math.abs(cur.lng - lng)
+          const dLat = Math.abs(cur.lat - lat)
+          const dist = Math.sqrt(dLng * dLng + dLat * dLat)
+
+          if (dist < 15) {
+            // Close — fly directly
+            map.current.flyTo({ center: [lng, lat], zoom: 5, duration: 1800 })
+          } else {
+            // Far — zoom out to globe, then fly in
+            map.current.flyTo({ center: cur, zoom: 1.5, duration: 1200 })
+            setTimeout(() => {
+              map.current?.flyTo({ center: [lng, lat], zoom: 5, duration: 2200 })
+            }, 1300)
+          }
         }
       })
       .catch(() => {})
