@@ -363,6 +363,51 @@ body {
   40%           { transform: scale(1);   opacity: 1; }
 }
 
+/* ── Topic filter bar ─────────────────────────────────────────────────── */
+.topic-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 20px;
+  background: rgba(0, 0, 0, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topic-bar::-webkit-scrollbar { display: none; }
+
+.topic-btn {
+  padding: 0 14px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: #71767b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topic-btn:hover {
+  border-color: #1d9bf0;
+  color: #1d9bf0;
+  background: rgba(29, 155, 240, 0.08);
+}
+
+.topic-btn--active {
+  border-color: #1d9bf0;
+  color: #fff;
+  background: #1d9bf0;
+}
+
 /* ── Map wrap ─────────────────────────────────────────────────────────── */
 .map-wrap {
   flex: 1;

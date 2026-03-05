@@ -25,6 +25,38 @@ const FOG_BY_STYLE = {
 /** Debounce delay (ms) before fetching tweets after map movement */
 const DEBOUNCE_MS = 600
 
+/** Topic filter tabs with keyword lists for client-side filtering */
+const TOPICS = [
+  { id: 'all',       label: 'All' },
+  { id: 'war',       label: 'War' },
+  { id: 'economics', label: 'Economics' },
+  { id: 'protests',  label: 'Protests' },
+  { id: 'events',    label: 'Events' },
+  { id: 'concerts',  label: 'Concerts' },
+  { id: 'trending',  label: 'Trending' },
+]
+
+const TOPIC_KEYWORDS = {
+  war: ['raid', 'shell', 'bomb', 'missile', 'shelter', 'siren', 'military', 'frontline', 'troops', 'attack', 'iron dome', 'hostage', 'conflict', 'war', 'soldier', 'reserve duty', 'convoy', 'drone', 'nuclear', 'mine', 'sapper', 'shelling', 'displaced', 'humanitarian', 'blockade', 'power grid', 'generator', 'air raid', 'combat', 'weapon', 'ceasefire', 'evacuat', 'ammunition'],
+  economics: ['dollar', 'price', 'economy', 'market', 'stock', 'rent', 'salary', 'cost', 'inflation', 'currency', 'default', 'trade', 'import', 'export', 'fund', 'startup', 'fintech', 'unicorn', 'investor', 'naira', 'ruble', 'toman', 'congestion pricing', 'factory', 'manufacturing', 'industry', 'tax', 'sanction', 'unemployment', 'wage', 'afford', 'sqft', 'real estate', 'property', 'developer', 'GDP', 'billion', 'million', '$', 'crypto', 'bitcoin', 'housing', 'AQI'],
+  protests: ['protest', 'rally', 'march', 'demand', 'demonstration', 'walkout', 'gathering', 'detained', 'hijab', 'opposition', 'activist', 'police', 'arrest', 'freedom', 'rights', 'justice', 'resist', 'censorship', 'dissident', 'violation', 'crackdown', 'suppress', 'banned', 'dismissed', 'clamp'],
+  events: ['election', 'vote', 'conference', 'ceremony', 'opening', 'launch', 'summit', 'award', 'nominee', 'golden globe', 'festival', 'fair', 'expo', 'derby', 'matchday', 'playoff', 'season', 'gaokao', 'ramadan', 'unesco', 'restoration', 'heritage', 'archaeological', 'anniversary', 'celebration', 'parade', 'lunar new year', 'bundesliga', 'inaugur', 'world cup', 'yankees', 'corinthians', 'hertha'],
+  concerts: ['concert', 'music', 'salsa', 'reggaeton', 'opera', 'theatre', 'bolshoi', 'burna boy', 'afrobeats', 'saxophone', 'musician', 'band', 'perform', 'sold out', 'berghain', 'nightlife', 'dancing', 'dj', 'mural', 'art show', 'gallery', 'art lagos', 'street art', 'poetry'],
+}
+
+const TRENDING_TAGS = ['#Gaza', '#Bitcoin', '#TaylorSwift', '#Elections2024', '#WorldCup']
+
+/** Filters tweet features by topic keywords. Returns all for 'all' and 'trending'. */
+function filterByTopic(features, topic) {
+  if (topic === 'all' || topic === 'trending') return features
+  const keywords = TOPIC_KEYWORDS[topic]
+  if (!keywords) return features
+  return features.filter((f) => {
+    const text = (f.properties?.text || '').toLowerCase()
+    return keywords.some((kw) => text.includes(kw))
+  })
+}
+
 // ---------------------------------------------------------------------------
 // Icons — SVG icon components used across the UI
 // ---------------------------------------------------------------------------
@@ -403,6 +435,8 @@ function AuthedApp() {
   const [customActive, setCustomActive] = useState(false)
   const [mapStyle, setMapStyle] = useState('dark')
   const [stylePickerOpen, setStylePickerOpen] = useState(false)
+  const [activeTopic, setActiveTopic] = useState('all')
+  const [trendingIndex, setTrendingIndex] = useState(0)
 
   const timeWindowRef = useRef(timeWindow)
   useEffect(() => { timeWindowRef.current = timeWindow }, [timeWindow])
@@ -410,6 +444,15 @@ function AuthedApp() {
   const mapStyleRef = useRef(mapStyle)
   useEffect(() => { mapStyleRef.current = mapStyle }, [mapStyle])
   const lastGeojsonRef = useRef({ type: 'FeatureCollection', features: [] })
+
+  const activeTopicRef = useRef(activeTopic)
+  useEffect(() => { activeTopicRef.current = activeTopic }, [activeTopic])
+
+  // Rotate trending tag every 30 seconds
+  useEffect(() => {
+    const id = setInterval(() => setTrendingIndex((i) => (i + 1) % TRENDING_TAGS.length), 30000)
+    return () => clearInterval(id)
+  }, [])
 
   const customFromRef = useRef(customFrom)
   const customToRef = useRef(customTo)
@@ -442,10 +485,12 @@ function AuthedApp() {
       const { data } = await axios.get('/api/tweets', { params })
       const geojson = { type: 'FeatureCollection', features: data.tweets ?? [] }
       lastGeojsonRef.current = geojson
+      const filtered = filterByTopic(geojson.features, activeTopicRef.current)
+      const filteredGeojson = { type: 'FeatureCollection', features: filtered }
       if (map.current.getSource(SOURCE_ID)) {
-        map.current.getSource(SOURCE_ID).setData(geojson)
+        map.current.getSource(SOURCE_ID).setData(filteredGeojson)
       }
-      setTweetCount(data.tweets?.length ?? 0)
+      setTweetCount(filtered.length)
     } catch (err) {
       setError(err.response?.data?.error ?? 'Failed to load tweets')
     } finally {
@@ -600,6 +645,14 @@ function AuthedApp() {
     if (map.current?.isStyleLoaded()) fetchTweets()
   }, [timeWindow, customActive, customFrom, customTo, fetchTweets])
 
+  // Re-filter existing data when topic changes (no new fetch needed)
+  useEffect(() => {
+    if (!map.current?.getSource(SOURCE_ID)) return
+    const filtered = filterByTopic(lastGeojsonRef.current.features, activeTopic)
+    map.current.getSource(SOURCE_ID).setData({ type: 'FeatureCollection', features: filtered })
+    setTweetCount(filtered.length)
+  }, [activeTopic])
+
   /** Geocodes the search input via Mapbox and performs a cinematic flyTo.
    *  Uses Mapbox's built-in curve parameter to create a smooth zoom-out arc
    *  across the globe, then zooms into the destination — all in one animation. */
@@ -648,6 +701,7 @@ function AuthedApp() {
             placeholder="Search location…"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            onFocus={() => setSearchInput('')}
           />
         </form>
 
@@ -756,6 +810,18 @@ function AuthedApp() {
           {error && <span className="status-indicator error">{error}</span>}
         </div>
       </header>
+
+      <nav className="topic-bar" aria-label="Topic filter">
+        {TOPICS.map((t) => (
+          <button
+            key={t.id}
+            className={`topic-btn ${activeTopic === t.id ? 'topic-btn--active' : ''}`}
+            onClick={() => setActiveTopic(t.id)}
+          >
+            {t.id === 'trending' ? TRENDING_TAGS[trendingIndex] : t.label}
+          </button>
+        ))}
+      </nav>
 
       <div className="map-wrap">
         <div ref={mapContainer} className="map-container" />
