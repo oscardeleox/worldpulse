@@ -34,6 +34,19 @@ const SearchIcon = () => (
   </svg>
 )
 
+const CalendarIcon = () => (
+  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+    <path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9H4zm0-2h16V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v1z" />
+  </svg>
+)
+
+const ChevronIcon = ({ open }) => (
+  <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"
+    style={{ transition: 'transform 0.2s', transform: open ? 'rotate(180deg)' : 'rotate(0deg)' }}>
+    <path d="M12 15.7L5.6 9.3l1.4-1.4L12 12.9l5-5 1.4 1.4z" />
+  </svg>
+)
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -254,9 +267,20 @@ export default function App() {
   const [sidebar, setSidebar] = useState({ open: false, tweets: [], label: '' })
   const [hoverLabel, setHoverLabel] = useState(null)
   const [searchInput, setSearchInput] = useState('')
+  const [customRangeOpen, setCustomRangeOpen] = useState(false)
+  const [customFrom, setCustomFrom] = useState('')
+  const [customTo, setCustomTo] = useState('')
+  const [customActive, setCustomActive] = useState(false)
 
   const timeWindowRef = useRef(timeWindow)
   useEffect(() => { timeWindowRef.current = timeWindow }, [timeWindow])
+
+  const customFromRef = useRef(customFrom)
+  const customToRef = useRef(customTo)
+  const customActiveRef = useRef(customActive)
+  useEffect(() => { customFromRef.current = customFrom }, [customFrom])
+  useEffect(() => { customToRef.current = customTo }, [customTo])
+  useEffect(() => { customActiveRef.current = customActive }, [customActive])
 
   // ------------------------------------------------------------------
   // Fetch & update map source
@@ -267,15 +291,18 @@ export default function App() {
     setLoading(true)
     setError(null)
     try {
-      const { data } = await axios.get('/api/tweets', {
-        params: {
-          west: bounds.getWest().toFixed(5),
-          south: bounds.getSouth().toFixed(5),
-          east: bounds.getEast().toFixed(5),
-          north: bounds.getNorth().toFixed(5),
-          timeWindow: timeWindowRef.current,
-        },
-      })
+      const params = {
+        west: bounds.getWest().toFixed(5),
+        south: bounds.getSouth().toFixed(5),
+        east: bounds.getEast().toFixed(5),
+        north: bounds.getNorth().toFixed(5),
+        timeWindow: timeWindowRef.current,
+      }
+      if (customActiveRef.current && customFromRef.current && customToRef.current) {
+        params.startTime = new Date(customFromRef.current).toISOString()
+        params.endTime = new Date(customToRef.current).toISOString()
+      }
+      const { data } = await axios.get('/api/tweets', { params })
       const geojson = { type: 'FeatureCollection', features: data.tweets ?? [] }
       if (map.current.getSource(SOURCE_ID)) {
         map.current.getSource(SOURCE_ID).setData(geojson)
@@ -434,7 +461,7 @@ export default function App() {
 
   useEffect(() => {
     if (map.current?.isStyleLoaded()) fetchTweets()
-  }, [timeWindow, fetchTweets])
+  }, [timeWindow, customActive, customFrom, customTo, fetchTweets])
 
   // Location search via Mapbox Geocoding
   const handleSearch = (e) => {
@@ -478,13 +505,70 @@ export default function App() {
           {TIME_WINDOWS.map((tw) => (
             <button
               key={tw}
-              className={`filter-btn ${timeWindow === tw ? 'active' : ''}`}
-              onClick={() => setTimeWindow(tw)}
+              className={`filter-btn ${timeWindow === tw && !customActive ? 'active' : ''}`}
+              onClick={() => {
+                setTimeWindow(tw)
+                setCustomActive(false)
+                setCustomRangeOpen(false)
+              }}
             >
               {tw}
             </button>
           ))}
+          <button
+            className={`filter-btn filter-btn-custom ${customActive ? 'active' : ''}`}
+            onClick={() => setCustomRangeOpen((v) => !v)}
+          >
+            <CalendarIcon />
+            <span>Custom</span>
+            <ChevronIcon open={customRangeOpen} />
+          </button>
         </nav>
+
+        {customRangeOpen && (
+          <div className="custom-range-panel">
+            <div className="custom-range-row">
+              <label className="custom-range-label">
+                <span>From</span>
+                <input
+                  type="datetime-local"
+                  className="custom-range-input"
+                  value={customFrom}
+                  onChange={(e) => setCustomFrom(e.target.value)}
+                />
+              </label>
+              <label className="custom-range-label">
+                <span>To</span>
+                <input
+                  type="datetime-local"
+                  className="custom-range-input"
+                  value={customTo}
+                  onChange={(e) => setCustomTo(e.target.value)}
+                />
+              </label>
+              <button
+                className="custom-range-apply"
+                disabled={!customFrom || !customTo}
+                onClick={() => setCustomActive(true)}
+              >
+                Apply
+              </button>
+              {customActive && (
+                <button
+                  className="custom-range-clear"
+                  onClick={() => {
+                    setCustomActive(false)
+                    setCustomFrom('')
+                    setCustomTo('')
+                    setCustomRangeOpen(false)
+                  }}
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="topbar-status">
           {loading && (

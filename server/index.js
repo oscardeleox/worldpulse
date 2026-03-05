@@ -188,21 +188,30 @@ const FIXED_TWEETS = [
  * createdAt is derived from the fixed ageMinutes so relative timestamps
  * are always stable across re-renders.
  */
-function generateMockTweets(west, south, east, north, timeWindow) {
-  const hours = { '1H': 1, '3H': 3, '24H': 24, '7D': 168 }
-  const windowMinutes = (hours[timeWindow] ?? 1) * 60
-
+function generateMockTweets(west, south, east, north, timeWindow, startTime, endTime) {
   const w = Number(west)
   const s = Number(south)
   const e = Number(east)
   const n = Number(north)
   const now = Date.now()
 
+  let minAge = 0
+  let maxAge
+
+  if (startTime && endTime) {
+    // Custom range: startTime is the older bound, endTime is the newer bound
+    maxAge = (now - new Date(startTime).getTime()) / 60000
+    minAge = (now - new Date(endTime).getTime()) / 60000
+  } else {
+    const hours = { '1H': 1, '3H': 3, '24H': 24, '7D': 168 }
+    maxAge = (hours[timeWindow] ?? 1) * 60
+  }
+
   const features = FIXED_TWEETS
     .filter(([lon, lat, ageMinutes]) =>
       lon >= w && lon <= e &&
       lat >= s && lat <= n &&
-      ageMinutes <= windowMinutes
+      ageMinutes >= minAge && ageMinutes <= maxAge
     )
     .map(([lon, lat, ageMinutes, authorId, text], idx) => ({
       type: 'Feature',
@@ -220,7 +229,7 @@ function generateMockTweets(west, south, east, north, timeWindow) {
 }
 
 app.get('/api/tweets', async (req, res) => {
-  const { west, south, east, north, timeWindow = '1H' } = req.query
+  const { west, south, east, north, timeWindow = '1H', startTime, endTime } = req.query
 
   if ([west, south, east, north].some((v) => v === undefined)) {
     return res.status(400).json({ error: 'Missing bounding box parameters' })
@@ -241,11 +250,23 @@ app.get('/api/tweets', async (req, res) => {
   // Fall back to mock data if no token is configured
   if (!process.env.X_BEARER_TOKEN) {
     console.log('[/api/tweets] No X_BEARER_TOKEN — returning mock data')
-    const tweets = generateMockTweets(...bbox, timeWindow)
+    const tweets = generateMockTweets(...bbox, timeWindow, startTime, endTime)
     return res.json({ tweets, meta: { result_count: tweets.length, mock: true } })
   }
 
   const query = `has:geo bounding_box:[${bbox.join(' ')}] -is:retweet lang:en`
+
+  // Use custom range if both startTime and endTime are provided
+  const apiStartTime = startTime || buildStartTime(timeWindow)
+  const apiParams = {
+    query,
+    'tweet.fields': 'geo,created_at,author_id,text',
+    expansions: 'geo.place_id',
+    'place.fields': 'geo,name,country,place_type',
+    start_time: apiStartTime,
+    max_results: 100,
+  }
+  if (endTime) apiParams.end_time = endTime
 
   try {
     const response = await axios.get(
@@ -254,14 +275,7 @@ app.get('/api/tweets', async (req, res) => {
         headers: {
           Authorization: `Bearer ${process.env.X_BEARER_TOKEN}`,
         },
-        params: {
-          query,
-          'tweet.fields': 'geo,created_at,author_id,text',
-          expansions: 'geo.place_id',
-          'place.fields': 'geo,name,country,place_type',
-          start_time: buildStartTime(timeWindow),
-          max_results: 100,
-        },
+        params: apiParams,
       }
     )
 
@@ -271,7 +285,7 @@ app.get('/api/tweets', async (req, res) => {
     const status = err.response?.status ?? 500
     const detail = err.response?.data ?? err.message
     console.error('[/api/tweets] Twitter API error:', status, detail, '— falling back to mock data')
-    const tweets = generateMockTweets(...bbox, timeWindow)
+    const tweets = generateMockTweets(...bbox, timeWindow, startTime, endTime)
     res.json({ tweets, meta: { result_count: tweets.length, mock: true } })
   }
 })

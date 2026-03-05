@@ -1,0 +1,10 @@
+{
+  "buildCommand": "cd client && npm install && npm run build",
+  "outputDirectory": "client/dist",
+  "framework": null,
+  "rewrites": [
+    { "source": "/api/config", "destination": "/api/config" },
+    { "source": "/api/tweets", "destination": "/api/tweets" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
