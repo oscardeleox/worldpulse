@@ -8,102 +8,6 @@ const TIME_WINDOWS = ['1H', '3H', '24H', '7D']
 const DEBOUNCE_MS = 600
 
 // ---------------------------------------------------------------------------
-// Planet configs
-// ---------------------------------------------------------------------------
-const PLANETS = {
-  earth: {
-    label: 'Earth',
-    accent: '#1d9bf0',
-    fog: {
-      color: 'rgb(10, 15, 30)',
-      'high-color': 'rgb(20, 30, 60)',
-      'horizon-blend': 0.02,
-      'space-color': 'rgb(5, 8, 20)',
-      'star-intensity': 0.6,
-    },
-    tweets: null, // uses API
-  },
-  mars: {
-    label: 'Mars',
-    accent: '#e85d2a',
-    fog: {
-      color: 'rgb(50, 20, 10)',
-      'high-color': 'rgb(120, 50, 20)',
-      'horizon-blend': 0.04,
-      'space-color': 'rgb(15, 5, 5)',
-      'star-intensity': 0.4,
-    },
-    tweets: [
-      [-82.4, 23.1, 20, 'olympus_base', 'Dust storm warning lifted for Olympus Mons sector. Visibility back to 2km. Time to resume exterior construction on Hab Module 7.'],
-      [51.4, 35.7, 45, 'mars_miner_1', 'Hit a massive iron oxide vein in Shaft 14 today. The colony needs this for the new dome. Feels good to be useful out here.'],
-      [34.8, 32.1, 90, 'valles_daily', 'Sunrise over Valles Marineris never gets old. Three years here and I still stop to watch every sol.'],
-      [-74.0, 40.7, 30, 'ares_city_news', 'Water recycler in Ares City North went down again. Third time this quarter. We need Earth to send parts not promises.'],
-      [30.5, 50.5, 60, 'red_planet_life', 'First baby born on Mars this sol. 3.2kg under 0.38g. Mother and child doing well. History was made today.'],
-      [-118.3, 34.0, 120, 'hellas_farms', 'Hydroponic bay 12 just produced the first Martian strawberries. They taste incredible. Farming on Mars is actually working.'],
-      [116.4, 39.9, 180, 'phobos_watch', 'Phobos transit visible tonight from the eastern domes. Set your alarms — it only takes 25 seconds to cross the sky.'],
-      [-73.9, 40.7, 240, 'mars_engineer', 'Solar panel efficiency down 15% from the dust. Cleaning bots can not keep up. Anyone in Sector 9 want to volunteer?'],
-      [35.2, 31.8, 300, 'colony_health', 'Bone density scans came back. Low gravity is taking a toll. New exercise protocols mandatory for all residents starting next sol.'],
-      [51.3, 35.7, 420, 'jezero_science', 'Core sample from Jezero Crater showing microfossil candidates. Lab is buzzing. If confirmed this changes everything.'],
-      [-82.3, 23.2, 540, 'mars_transit', 'Rover shuttle between Olympus and Tharsis stations delayed again. The suspension on these things was not built for this terrain.'],
-      [30.6, 50.4, 720, 'red_dispatch', 'Comms delay to Earth is 14 minutes today. Called my mom — 28 minute round trip for a conversation. You get used to it.'],
-      [116.4, 39.9, 960, 'martian_times', 'Terraforming committee voted to accelerate the atmospheric seeding program. Results in our lifetime? Optimistic but possible.'],
-      [-118.2, 34.1, 1200, 'dust_devil_dan', 'Caught a 200 meter dust devil on camera near Gale Crater today. These things would rip an Earth tent apart.'],
-      [34.8, 32.0, 1680, 'mars_politics', 'Colony governance vote next week. Independence from Earth Space Agency is on the ballot. Things are getting interesting.'],
-    ],
-  },
-  moon: {
-    label: 'Moon',
-    accent: '#a0a8b4',
-    fog: {
-      color: 'rgb(20, 20, 25)',
-      'high-color': 'rgb(40, 40, 50)',
-      'horizon-blend': 0.01,
-      'space-color': 'rgb(2, 2, 5)',
-      'star-intensity': 0.9,
-    },
-    tweets: [
-      [-74.0, 40.7, 15, 'tranquility_hq', 'Earthrise from the observation deck tonight. Full blue marble hanging in the black. Twelve people watching in complete silence.'],
-      [51.4, 35.7, 30, 'lunar_miner', 'Helium-3 extraction hit a new daily record. Reactor team says we have enough to power the base for six months.'],
-      [-82.4, 23.1, 60, 'moonbase_alpha', 'Low gravity basketball tournament in Dome C this evening. The dunks are absolutely ridiculous at one-sixth G.'],
-      [34.8, 32.1, 90, 'shackleton_base', 'Ice mining operations in Shackleton Crater running smoothly. The water situation is finally stable for the first time.'],
-      [116.4, 39.9, 120, 'lunar_labs', 'New telescopes on the far side are operational. Zero atmosphere means zero distortion. The images are unreal.'],
-      [30.5, 50.5, 180, 'moon_dispatch', 'Supply pod from Earth arrived ahead of schedule. Fresh coffee beans. You do not understand what this means to people here.'],
-      [-118.3, 34.0, 240, 'regolith_daily', 'Regolith 3D printer just fabricated a full habitat wall in 18 hours. Building on the Moon is getting faster every month.'],
-      [-73.9, 40.7, 360, 'lunar_express', 'Maglev rail between Copernicus Station and Aristarchus Outpost now operational. Twenty minute trip across 300km. The future is here.'],
-      [35.2, 31.8, 480, 'selene_science', 'Seismograph picked up another moonquake. Magnitude 2.1. Gentle rocking in the sleeping pods. You learn to sleep through them.'],
-      [51.3, 35.7, 720, 'moon_gardens', 'Greenhouse module 3 is producing lettuce faster than we can eat it. Never thought I would get tired of fresh salad on the Moon.'],
-      [-82.3, 23.2, 960, 'armstrong_city', 'Tourism pod landed with 8 visitors from Earth today. Their faces when they took the first bouncing steps — priceless every time.'],
-      [116.4, 39.9, 1200, 'far_side_ops', 'Radio silence on the far side is profound. No signals from Earth. Just you and the cosmos. Best and worst part of being here.'],
-      [30.6, 50.4, 1680, 'lunar_politics', 'Lunar Council debating expansion of the south pole mining zone. Environmental concerns about preserving the permanently shadowed craters.'],
-      [-118.2, 34.1, 2100, 'moon_history', 'Walked past the preserved Apollo 11 landing site today. Buzz Aldrin footprints still there. No wind to erase them. Ever.'],
-      [-74.0, 40.8, 2520, 'earth_watcher', 'Hurricane visible from up here. Massive spiral covering half the Atlantic. Perspective from the Moon makes you feel very small.'],
-    ],
-  },
-}
-
-function getPlanetTweets(planet, west, south, east, north, timeWindow) {
-  const cfg = PLANETS[planet]
-  if (!cfg?.tweets) return null
-  const hours = { '1H': 1, '3H': 3, '24H': 24, '7D': 168 }
-  const maxAge = (hours[timeWindow] ?? 1) * 60
-  const w = Number(west), s = Number(south), e = Number(east), n = Number(north)
-  const now = Date.now()
-  return cfg.tweets
-    .filter(([lon, lat, age]) => lon >= w && lon <= e && lat >= s && lat <= n && age <= maxAge)
-    .map(([lon, lat, age, authorId, text], idx) => ({
-      type: 'Feature',
-      geometry: { type: 'Point', coordinates: [lon, lat] },
-      properties: {
-        id: `${planet}_${authorId}_${idx}`,
-        text,
-        authorId,
-        createdAt: new Date(now - age * 60 * 1000).toISOString(),
-        placeId: null,
-      },
-    }))
-}
-
-// ---------------------------------------------------------------------------
 // Icons
 // ---------------------------------------------------------------------------
 const XLogo = ({ size = 20 }) => (
@@ -444,11 +348,6 @@ function AuthedApp() {
   const [customFrom, setCustomFrom] = useState('')
   const [customTo, setCustomTo] = useState('')
   const [customActive, setCustomActive] = useState(false)
-  const [planet, setPlanet] = useState('earth')
-  const [planetMenuOpen, setPlanetMenuOpen] = useState(false)
-
-  const planetRef = useRef(planet)
-  useEffect(() => { planetRef.current = planet }, [planet])
 
   const timeWindowRef = useRef(timeWindow)
   useEffect(() => { timeWindowRef.current = timeWindow }, [timeWindow])
@@ -469,24 +368,13 @@ function AuthedApp() {
     setLoading(true)
     setError(null)
     try {
-      const w = bounds.getWest().toFixed(5)
-      const s = bounds.getSouth().toFixed(5)
-      const e = bounds.getEast().toFixed(5)
-      const n = bounds.getNorth().toFixed(5)
-
-      // For Mars/Moon, generate mock tweets client-side
-      const planetTweets = getPlanetTweets(planetRef.current, w, s, e, n, timeWindowRef.current)
-      if (planetTweets !== null) {
-        const geojson = { type: 'FeatureCollection', features: planetTweets }
-        if (map.current.getSource(SOURCE_ID)) {
-          map.current.getSource(SOURCE_ID).setData(geojson)
-        }
-        setTweetCount(planetTweets.length)
-        setLoading(false)
-        return
+      const params = {
+        west: bounds.getWest().toFixed(5),
+        south: bounds.getSouth().toFixed(5),
+        east: bounds.getEast().toFixed(5),
+        north: bounds.getNorth().toFixed(5),
+        timeWindow: timeWindowRef.current,
       }
-
-      const params = { west: w, south: s, east: e, north: n, timeWindow: timeWindowRef.current }
       if (customActiveRef.current && customFromRef.current && customToRef.current) {
         params.startTime = new Date(customFromRef.current).toISOString()
         params.endTime = new Date(customToRef.current).toISOString()
@@ -506,25 +394,6 @@ function AuthedApp() {
 
   const debouncedFetch = useRef(debounce(fetchTweets, DEBOUNCE_MS))
   useEffect(() => { debouncedFetch.current = debounce(fetchTweets, DEBOUNCE_MS) }, [fetchTweets])
-
-  // ------------------------------------------------------------------
-  // Planet theme
-  // ------------------------------------------------------------------
-  function applyPlanetTheme(m, accent) {
-    if (!m || !m.getLayer) return
-    const layers = ['cluster-glow-outer', 'cluster-glow-inner', CLUSTER_LAYER, 'point-glow', UNCLUSTERED_LAYER]
-    for (const id of layers) {
-      if (m.getLayer(id)) m.setPaintProperty(id, 'circle-color', accent)
-    }
-  }
-
-  useEffect(() => {
-    if (!map.current?.isStyleLoaded()) return
-    const cfg = PLANETS[planet] || PLANETS.earth
-    map.current.setFog(cfg.fog)
-    applyPlanetTheme(map.current, cfg.accent)
-    fetchTweets()
-  }, [planet, fetchTweets])
 
   // ------------------------------------------------------------------
   // Initialise map
@@ -553,16 +422,20 @@ function AuthedApp() {
 
         popup.current = new mapboxgl.Popup({
           closeButton: true,
-          closeOnClick: false,
+          closeOnClick: true,
           maxWidth: '340px',
           className: 'wp-popup',
         })
 
         map.current.on('style.load', () => {
-          const cfg = PLANETS[planetRef.current] || PLANETS.earth
-          map.current.setFog(cfg.fog)
+          map.current.setFog({
+            color: 'rgb(10, 15, 30)',
+            'high-color': 'rgb(20, 30, 60)',
+            'horizon-blend': 0.02,
+            'space-color': 'rgb(5, 8, 20)',
+            'star-intensity': 0.6,
+          })
           addTweetLayers(map.current)
-          applyPlanetTheme(map.current, cfg.accent)
           debouncedFetch.current()
         })
 
@@ -692,32 +565,6 @@ function AuthedApp() {
         <div className="topbar-brand">
           <span className="brand-icon"><XLogo size={22} /></span>
           <span className="brand-name">WorldPulse</span>
-        </div>
-
-        <div className="planet-selector">
-          <button
-            className="planet-toggle"
-            onClick={() => setPlanetMenuOpen((v) => !v)}
-            style={{ '--planet-accent': PLANETS[planet].accent }}
-          >
-            <span className={`planet-dot planet-dot--${planet}`} />
-            <span>{PLANETS[planet].label}</span>
-            <ChevronIcon open={planetMenuOpen} />
-          </button>
-          {planetMenuOpen && (
-            <div className="planet-menu">
-              {Object.entries(PLANETS).map(([key, cfg]) => (
-                <button
-                  key={key}
-                  className={`planet-option ${planet === key ? 'planet-option--active' : ''}`}
-                  onClick={() => { setPlanet(key); setPlanetMenuOpen(false) }}
-                >
-                  <span className={`planet-dot planet-dot--${key}`} />
-                  <span>{cfg.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         <form className="search-form" onSubmit={handleSearch}>
