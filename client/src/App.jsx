@@ -726,6 +726,8 @@ function AuthedApp() {
                 setTimeWindow(tw)
                 setCustomActive(false)
                 setCustomRangeOpen(false)
+                popup.current?.remove()
+                setSidebar((s) => ({ ...s, open: false }))
               }}
             >
               {tw}
@@ -791,6 +793,8 @@ function AuthedApp() {
                     setCustomFrom('')
                     setCustomTo('')
                     setCustomRangeOpen(false)
+                    popup.current?.remove()
+                    setSidebar((s) => ({ ...s, open: false }))
                   }}
                 >
                   Clear
@@ -799,7 +803,11 @@ function AuthedApp() {
               <button
                 className="custom-range-apply"
                 disabled={!customFrom || !customTo}
-                onClick={() => setCustomActive(true)}
+                onClick={() => {
+                  setCustomActive(true)
+                  popup.current?.remove()
+                  setSidebar((s) => ({ ...s, open: false }))
+                }}
               >
                 Apply
               </button>
