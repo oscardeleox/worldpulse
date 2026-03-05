@@ -536,11 +536,13 @@ function AuthedApp() {
         })
 
         map.current.on('style.load', () => {
+          map.current.setProjection('globe')
           map.current.setFog(FOG_BY_STYLE[mapStyleRef.current] || FOG_BY_STYLE.dark)
           addTweetLayers(map.current)
-          // Restore existing tweet data immediately, then fetch fresh
+          // Restore existing tweet data with topic filter applied, then fetch fresh
           if (lastGeojsonRef.current.features.length > 0 && map.current.getSource(SOURCE_ID)) {
-            map.current.getSource(SOURCE_ID).setData(lastGeojsonRef.current)
+            const filtered = filterByTopic(lastGeojsonRef.current.features, activeTopicRef.current)
+            map.current.getSource(SOURCE_ID).setData({ type: 'FeatureCollection', features: filtered })
           }
           debouncedFetch.current()
         })
