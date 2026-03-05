@@ -744,6 +744,117 @@ body {
   box-shadow: 0 4px 20px rgba(29, 155, 240, 0.5);
 }
 
+/* ── Map style picker ────────────────────────────────────────────────── */
+.style-picker-wrap {
+  position: absolute;
+  bottom: 120px;
+  right: 10px;
+  z-index: 12;
+}
+
+.style-picker-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #e7e9ea;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.style-picker-btn:hover,
+.style-picker-btn--open {
+  background: rgba(29, 155, 240, 0.2);
+  color: #1d9bf0;
+  box-shadow: 0 2px 12px rgba(29, 155, 240, 0.25);
+}
+
+.style-picker-menu {
+  position: absolute;
+  bottom: 44px;
+  right: 0;
+  width: 160px;
+  background: rgba(0, 0, 0, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  animation: style-picker-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes style-picker-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.style-picker-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #e7e9ea;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.style-picker-option:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.style-picker-option--active {
+  background: rgba(29, 155, 240, 0.15);
+  color: #1d9bf0;
+}
+
+.style-picker-option--active:hover {
+  background: rgba(29, 155, 240, 0.2);
+}
+
+.style-picker-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  transition: border-color 0.15s;
+}
+
+.style-picker-option--active .style-picker-swatch {
+  border-color: #1d9bf0;
+}
+
+.style-picker-swatch--dark {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+
+.style-picker-swatch--light {
+  background: linear-gradient(135deg, #e8ecf1 0%, #d1d9e6 50%, #c4cdd9 100%);
+}
+
+.style-picker-swatch--satellite {
+  background: linear-gradient(135deg, #2d5016 0%, #1a6b3c 40%, #1565a0 100%);
+}
+
+.style-picker-swatch--streets {
+  background: linear-gradient(135deg, #f2efe9 0%, #aadaff 50%, #c8e6c9 100%);
+}
+
 /* ── Login screen ────────────────────────────────────────────────────── */
 .login-screen {
   display: flex;

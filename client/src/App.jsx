@@ -7,6 +7,21 @@ import './App.css'
 /** Available time window presets for the tweet filter toolbar */
 const TIME_WINDOWS = ['1H', '3H', '24H', '7D']
 
+/** Map style options with Mapbox style URLs and fog configurations */
+const MAP_STYLES = [
+  { id: 'dark',      label: 'Dark',      url: 'mapbox://styles/mapbox/dark-v11' },
+  { id: 'light',     label: 'Light',     url: 'mapbox://styles/mapbox/light-v11' },
+  { id: 'satellite', label: 'Satellite', url: 'mapbox://styles/mapbox/satellite-streets-v12' },
+  { id: 'streets',   label: 'Streets',   url: 'mapbox://styles/mapbox/streets-v12' },
+]
+
+const FOG_BY_STYLE = {
+  dark:      { color: 'rgb(10, 15, 30)',   'high-color': 'rgb(20, 30, 60)',   'horizon-blend': 0.02, 'space-color': 'rgb(5, 8, 20)',    'star-intensity': 0.6 },
+  light:     { color: 'rgb(225, 230, 240)','high-color': 'rgb(185, 200, 225)','horizon-blend': 0.02, 'space-color': 'rgb(155, 170, 195)','star-intensity': 0.15 },
+  satellite: { color: 'rgb(10, 15, 30)',   'high-color': 'rgb(20, 30, 60)',   'horizon-blend': 0.02, 'space-color': 'rgb(5, 8, 20)',    'star-intensity': 0.6 },
+  streets:   { color: 'rgb(210, 215, 225)','high-color': 'rgb(170, 185, 215)','horizon-blend': 0.02, 'space-color': 'rgb(140, 155, 185)','star-intensity': 0.12 },
+}
+
 /** Debounce delay (ms) before fetching tweets after map movement */
 const DEBOUNCE_MS = 600
 
@@ -40,6 +55,12 @@ const SearchIcon = () => (
 const CalendarIcon = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
     <path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zM4 10v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9H4zm0-2h16V7a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v1z" />
+  </svg>
+)
+
+const LayersIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+    <path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z" />
   </svg>
 )
 
@@ -380,9 +401,15 @@ function AuthedApp() {
   const [customFrom, setCustomFrom] = useState('')
   const [customTo, setCustomTo] = useState('')
   const [customActive, setCustomActive] = useState(false)
+  const [mapStyle, setMapStyle] = useState('dark')
+  const [stylePickerOpen, setStylePickerOpen] = useState(false)
 
   const timeWindowRef = useRef(timeWindow)
   useEffect(() => { timeWindowRef.current = timeWindow }, [timeWindow])
+
+  const mapStyleRef = useRef(mapStyle)
+  useEffect(() => { mapStyleRef.current = mapStyle }, [mapStyle])
+  const lastGeojsonRef = useRef({ type: 'FeatureCollection', features: [] })
 
   const customFromRef = useRef(customFrom)
   const customToRef = useRef(customTo)
@@ -414,6 +441,7 @@ function AuthedApp() {
       }
       const { data } = await axios.get('/api/tweets', { params })
       const geojson = { type: 'FeatureCollection', features: data.tweets ?? [] }
+      lastGeojsonRef.current = geojson
       if (map.current.getSource(SOURCE_ID)) {
         map.current.getSource(SOURCE_ID).setData(geojson)
       }
@@ -462,14 +490,12 @@ function AuthedApp() {
         })
 
         map.current.on('style.load', () => {
-          map.current.setFog({
-            color: 'rgb(10, 15, 30)',
-            'high-color': 'rgb(20, 30, 60)',
-            'horizon-blend': 0.02,
-            'space-color': 'rgb(5, 8, 20)',
-            'star-intensity': 0.6,
-          })
+          map.current.setFog(FOG_BY_STYLE[mapStyleRef.current] || FOG_BY_STYLE.dark)
           addTweetLayers(map.current)
+          // Restore existing tweet data immediately, then fetch fresh
+          if (lastGeojsonRef.current.features.length > 0 && map.current.getSource(SOURCE_ID)) {
+            map.current.getSource(SOURCE_ID).setData(lastGeojsonRef.current)
+          }
           debouncedFetch.current()
         })
 
@@ -726,6 +752,36 @@ function AuthedApp() {
             {hoverLabel.name}
           </div>
         )}
+
+        <div className="style-picker-wrap">
+          <button
+            className={`style-picker-btn ${stylePickerOpen ? 'style-picker-btn--open' : ''}`}
+            onClick={() => setStylePickerOpen((v) => !v)}
+            aria-label="Map style"
+          >
+            <LayersIcon />
+          </button>
+          {stylePickerOpen && (
+            <div className="style-picker-menu">
+              {MAP_STYLES.map((s) => (
+                <button
+                  key={s.id}
+                  className={`style-picker-option ${mapStyle === s.id ? 'style-picker-option--active' : ''}`}
+                  onClick={() => {
+                    if (s.id !== mapStyle) {
+                      setMapStyle(s.id)
+                      map.current?.setStyle(s.url)
+                    }
+                    setStylePickerOpen(false)
+                  }}
+                >
+                  <span className={`style-picker-swatch style-picker-swatch--${s.id}`} />
+                  <span>{s.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
 
         <aside className={`sidebar ${sidebar.open ? 'sidebar--open' : ''}`}>
           <div className="sidebar-head">
