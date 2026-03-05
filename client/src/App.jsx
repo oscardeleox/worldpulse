@@ -205,50 +205,54 @@ function addTweetLayers(map) {
     clusterRadius: 50,
   })
 
-  // Outer glow halo
+  // Cluster radius steps: 1-5 → 20, 6-15 → 27.5, 16-30 → 35, 31+ → 42.5
+  const clusterRadius = ['step', ['get', 'point_count'], 20, 6, 27.5, 16, 35, 31, 42.5]
+
+  // Drop shadow — soft dark glow behind the glass bubble
   map.addLayer({
-    id: 'cluster-glow-outer',
+    id: 'cluster-shadow',
     type: 'circle',
     source: SOURCE_ID,
     filter: ['has', 'point_count'],
     paint: {
-      'circle-color': '#1d9bf0',
-      'circle-radius': ['step', ['get', 'point_count'], 42, 10, 58, 30, 74],
-      'circle-opacity': 0.07,
-      'circle-blur': 1,
+      'circle-color': 'rgba(0, 0, 0, 0.35)',
+      'circle-radius': ['step', ['get', 'point_count'], 24, 6, 32, 16, 40, 31, 48],
+      'circle-opacity': 0.6,
+      'circle-blur': 0.8,
+      'circle-translate': [0, 3],
     },
   })
 
-  // Inner glow halo
-  map.addLayer({
-    id: 'cluster-glow-inner',
-    type: 'circle',
-    source: SOURCE_ID,
-    filter: ['has', 'point_count'],
-    paint: {
-      'circle-color': '#1d9bf0',
-      'circle-radius': ['step', ['get', 'point_count'], 30, 10, 44, 30, 58],
-      'circle-opacity': 0.14,
-      'circle-blur': 0.6,
-    },
-  })
-
-  // Cluster circles
+  // Glass fill — translucent white disc
   map.addLayer({
     id: CLUSTER_LAYER,
     type: 'circle',
     source: SOURCE_ID,
     filter: ['has', 'point_count'],
     paint: {
-      'circle-color': '#1d9bf0',
-      'circle-radius': ['step', ['get', 'point_count'], 20, 10, 28, 30, 36],
+      'circle-color': 'rgba(255, 255, 255, 0.15)',
+      'circle-radius': clusterRadius,
       'circle-opacity': 1,
-      'circle-stroke-width': 1.5,
-      'circle-stroke-color': 'rgba(255,255,255,0.22)',
+      'circle-stroke-width': 1,
+      'circle-stroke-color': 'rgba(255, 255, 255, 0.35)',
     },
   })
 
-  // Cluster count labels
+  // Inner highlight — bright center for frosted glass depth
+  map.addLayer({
+    id: 'cluster-highlight',
+    type: 'circle',
+    source: SOURCE_ID,
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-color': 'rgba(255, 255, 255, 0.08)',
+      'circle-radius': ['step', ['get', 'point_count'], 14, 6, 19, 16, 25, 31, 30],
+      'circle-opacity': 1,
+      'circle-blur': 0.4,
+    },
+  })
+
+  // Cluster count labels — white text with dark halo for text-shadow effect
   map.addLayer({
     id: CLUSTER_COUNT_LAYER,
     type: 'symbol',
@@ -256,37 +260,42 @@ function addTweetLayers(map) {
     filter: ['has', 'point_count'],
     layout: {
       'text-field': '{point_count_abbreviated}',
-      'text-font': ['DIN Offc Pro Medium', 'Arial Unicode MS Bold'],
-      'text-size': 13,
+      'text-font': ['DIN Offc Pro Bold', 'Arial Unicode MS Bold'],
+      'text-size': ['step', ['get', 'point_count'], 13, 6, 14, 16, 16, 31, 18],
     },
-    paint: { 'text-color': '#ffffff' },
+    paint: {
+      'text-color': '#ffffff',
+      'text-halo-color': 'rgba(0, 0, 0, 0.45)',
+      'text-halo-width': 1.5,
+      'text-halo-blur': 1,
+    },
   })
 
-  // Individual dot glow
+  // Individual dot — soft white glow
   map.addLayer({
     id: 'point-glow',
     type: 'circle',
     source: SOURCE_ID,
     filter: ['!', ['has', 'point_count']],
     paint: {
-      'circle-color': '#1d9bf0',
+      'circle-color': 'rgba(255, 255, 255, 0.12)',
       'circle-radius': 16,
-      'circle-opacity': 0.12,
+      'circle-opacity': 1,
       'circle-blur': 1,
     },
   })
 
-  // Individual tweet dots
+  // Individual tweet dots — frosted glass style
   map.addLayer({
     id: UNCLUSTERED_LAYER,
     type: 'circle',
     source: SOURCE_ID,
     filter: ['!', ['has', 'point_count']],
     paint: {
-      'circle-color': '#1d9bf0',
+      'circle-color': 'rgba(255, 255, 255, 0.2)',
       'circle-radius': 7,
-      'circle-stroke-width': 2,
-      'circle-stroke-color': 'rgba(255,255,255,0.3)',
+      'circle-stroke-width': 1,
+      'circle-stroke-color': 'rgba(255, 255, 255, 0.4)',
       'circle-opacity': 1,
     },
   })
