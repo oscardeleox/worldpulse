@@ -1,8 +1,8 @@
-# WorldPulse Demo Script
+# World X Demo Script
 
 **Duration:** 2 minutes
 **Format:** Screen recording with voiceover
-**Setup:** Open WorldPulse in Chrome (fullscreen), map zoomed out to show full globe
+**Setup:** Open World X in Chrome (fullscreen), map zoomed out to show full globe
 
 ---
 
@@ -10,7 +10,7 @@
 
 **On screen:** Full globe view, slowly rotating. Glowing tweet clusters visible across multiple continents.
 
-**Say:** "This is WorldPulse — a real-time geographic intelligence layer for X. Instead of scrolling a feed, you're looking at the entire world's conversation, right where it's happening."
+**Say:** "This is World X — a real-time geographic intelligence layer for X. Instead of scrolling a feed, you're looking at the entire world's conversation, right where it's happening."
 
 **Action:** Let the globe sit for a moment. The clusters and glows should be visible.
 
@@ -62,7 +62,7 @@
 
 **Action:** Search for **"Lagos"** and press Enter. Map flies to Nigeria.
 
-**Say:** "Lagos, Nigeria — tech scene, traffic, Afrobeats culture. WorldPulse shows you the local pulse of any city."
+**Say:** "Lagos, Nigeria — tech scene, traffic, Afrobeats culture. World X shows you the local pulse of any city."
 
 ---
 
@@ -78,7 +78,7 @@
 
 **Action:** Search **"Sao Paulo"**. Fly there. Pause.
 
-**Say:** "Sao Paulo. Every major city has its own story, and WorldPulse lets you see them all from a single interface."
+**Say:** "Sao Paulo. Every major city has its own story, and World X lets you see them all from a single interface."
 
 **Action:** Zoom back out to globe view by scrolling out.
 
@@ -98,7 +98,7 @@
 
 **On screen:** Zoom back out to full globe. Let it rotate slowly.
 
-**Say:** "WorldPulse. See what the world is saying, right where they're saying it. Built for X."
+**Say:** "World X. See what the world is saying, right where they're saying it. Built for X."
 
 **Action:** Hold on the full globe shot for 3-4 seconds. End recording.
 

@@ -1,4 +1,4 @@
-# WorldPulse — Investment Pitch
+# World X — Investment Pitch
 
 ## The Problem
 
@@ -8,7 +8,7 @@ When a protest erupts in Tehran, a hurricane hits Florida, or elections unfold a
 
 ## The Solution
 
-WorldPulse is a **real-time geographic intelligence layer for X/Twitter**. It renders geolocated tweets on an interactive 3D globe, giving users an instant visual understanding of what the world is talking about — and where.
+World X is a **real-time geographic intelligence layer for X/Twitter**. It renders geolocated tweets on an interactive 3D globe, giving users an instant visual understanding of what the world is talking about — and where.
 
 - **Zoom into any region** to see live local conversations
 - **Filter by time window** to track how stories evolve
@@ -37,7 +37,7 @@ WorldPulse is a **real-time geographic intelligence layer for X/Twitter**. It re
 
 ### 1. Native Platform Enhancement
 
-WorldPulse is purpose-built for X's data. Integrating it as a **native "Explore Map" feature** would:
+World X is purpose-built for X's data. Integrating it as a **native "Explore Map" feature** would:
 - Give X a differentiated discovery surface no competitor has
 - Increase user engagement by adding a visual, geographic browsing mode
 - Strengthen X's position as the real-time information network
@@ -51,7 +51,7 @@ A geographic view unlocks high-value enterprise use cases:
 
 ### 3. Data Moat Leverage
 
-X already has the data. WorldPulse transforms it into a **visual product** that:
+X already has the data. World X transforms it into a **visual product** that:
 - Makes geolocated tweets dramatically more valuable
 - Incentivizes more users to share location (currently <2% of tweets are geotagged)
 - Creates network effects: more geo-tweets → better map → more engagement
@@ -83,7 +83,7 @@ X already has the data. WorldPulse transforms it into a **visual product** that:
 
 ## The Ask
 
-WorldPulse is seeking acquisition by X/Twitter or strategic investment to:
+World X is seeking acquisition by X/Twitter or strategic investment to:
 
 1. **Scale data ingestion** — Move from search to streaming for true real-time coverage
 2. **Add NLP layer** — Sentiment analysis, topic extraction, and language detection
@@ -96,4 +96,4 @@ Built by a solo developer who ships fast, designs for impact, and understands th
 
 ---
 
-*WorldPulse: See what the world is saying, right where they're saying it.*
+*World X: See what the world is saying, right where they're saying it.*

@@ -1,8 +1,8 @@
-# WorldPulse
+# World X
 
 **Real-time geolocated tweet visualization on an interactive 3D globe.**
 
-WorldPulse plots live X/Twitter posts on a Mapbox GL globe, letting you explore what the world is saying — right where they're saying it. Zoom into any region, filter by time window, and click clusters to dive into local conversations.
+World X plots live X/Twitter posts on a Mapbox GL globe, letting you explore what the world is saying — right where they're saying it. Zoom into any region, filter by time window, and click clusters to dive into local conversations.
 
 ## Screenshots
 
@@ -119,7 +119,7 @@ worldpulse/
 
 ## Vision
 
-WorldPulse is building toward becoming the **definitive spatial layer for X/Twitter** — a real-time geographic intelligence platform that transforms how people discover, analyze, and understand global conversations.
+World X is building toward becoming the **definitive spatial layer for X/Twitter** — a real-time geographic intelligence platform that transforms how people discover, analyze, and understand global conversations.
 
 ### Product Roadmap
 
@@ -128,7 +128,7 @@ WorldPulse is building toward becoming the **definitive spatial layer for X/Twit
 - **Historical playback** — Scrub through time to watch stories unfold geographically
 - **Multi-platform support** — Aggregate posts from Bluesky, Mastodon, and Threads
 - **Alerts & monitoring** — Geographic watchpoints that notify on activity spikes
-- **Embeddable widget** — Let newsrooms embed WorldPulse maps in their coverage
+- **Embeddable widget** — Let newsrooms embed World X maps in their coverage
 - **Enterprise API** — Programmatic access for researchers, journalists, and analysts
 
 ## License

@@ -324,7 +324,7 @@ function LoginScreen({ onAuth }) {
         <div className="login-logo">
           <XLogo size={40} />
         </div>
-        <h1 className="login-title">WorldPulse</h1>
+        <h1 className="login-title">World X</h1>
         <p className="login-subtitle">Enter password to continue</p>
         <form className="login-form" onSubmit={handleSubmit}>
           <input
@@ -637,7 +637,7 @@ function AuthedApp() {
       <header className="topbar">
         <div className="topbar-brand">
           <span className="brand-icon"><XLogo size={22} /></span>
-          <span className="brand-name">WorldPulse</span>
+          <span className="brand-name">World X</span>
         </div>
 
         <form className="search-form" onSubmit={handleSearch}>

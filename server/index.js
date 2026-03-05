@@ -1,5 +1,5 @@
 /**
- * WorldPulse Backend Server
+ * World X Backend Server
  *
  * Express API that serves Mapbox configuration, handles authentication,
  * and proxies geolocated tweet searches to the Twitter/X API v2.
