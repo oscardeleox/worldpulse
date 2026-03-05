@@ -46,14 +46,21 @@ const TOPIC_KEYWORDS = {
 
 const TRENDING_TAGS = ['#Gaza', '#Bitcoin', '#TaylorSwift', '#Elections2024', '#WorldCup']
 
-/** Filters tweet features by topic keywords. Returns all for 'all' and 'trending'. */
+/** Filters tweet features by topic keywords or a custom keyword string. */
 function filterByTopic(features, topic) {
   if (topic === 'all' || topic === 'trending') return features
   const keywords = TOPIC_KEYWORDS[topic]
-  if (!keywords) return features
+  if (keywords) {
+    return features.filter((f) => {
+      const text = (f.properties?.text || '').toLowerCase()
+      return keywords.some((kw) => text.includes(kw))
+    })
+  }
+  // Custom topic — use the topic id itself as a keyword
+  const kw = topic.toLowerCase()
   return features.filter((f) => {
     const text = (f.properties?.text || '').toLowerCase()
-    return keywords.some((kw) => text.includes(kw))
+    return text.includes(kw)
   })
 }
 
@@ -437,6 +444,8 @@ function AuthedApp() {
   const [stylePickerOpen, setStylePickerOpen] = useState(false)
   const [activeTopic, setActiveTopic] = useState('all')
   const [trendingIndex, setTrendingIndex] = useState(0)
+  const [customTopics, setCustomTopics] = useState([])
+  const [topicInput, setTopicInput] = useState('')
 
   const timeWindowRef = useRef(timeWindow)
   useEffect(() => { timeWindowRef.current = timeWindow }, [timeWindow])
@@ -821,6 +830,46 @@ function AuthedApp() {
             {t.id === 'trending' ? TRENDING_TAGS[trendingIndex] : t.label}
           </button>
         ))}
+        {customTopics.map((ct) => (
+          <button
+            key={ct}
+            className={`topic-btn topic-btn--custom ${activeTopic === ct ? 'topic-btn--active' : ''}`}
+            onClick={() => setActiveTopic(ct)}
+          >
+            {ct}
+            <span
+              className="topic-btn-close"
+              onClick={(e) => {
+                e.stopPropagation()
+                setCustomTopics((prev) => prev.filter((t) => t !== ct))
+                if (activeTopic === ct) setActiveTopic('all')
+              }}
+            >
+              &times;
+            </span>
+          </button>
+        ))}
+        <form
+          className="topic-input-form"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const val = topicInput.trim().toLowerCase()
+            if (!val) return
+            if (!customTopics.includes(val) && !TOPICS.some((t) => t.id === val)) {
+              setCustomTopics((prev) => [...prev, val])
+            }
+            setActiveTopic(val)
+            setTopicInput('')
+          }}
+        >
+          <input
+            className="topic-input"
+            type="text"
+            placeholder="+ Add topic…"
+            value={topicInput}
+            onChange={(e) => setTopicInput(e.target.value)}
+          />
+        </form>
       </nav>
 
       <div className="map-wrap">

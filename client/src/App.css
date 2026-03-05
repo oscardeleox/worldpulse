@@ -408,6 +408,66 @@ body {
   background: #1d9bf0;
 }
 
+.topic-btn--custom {
+  gap: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.topic-btn-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 14px;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.6;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.topic-btn-close:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.topic-btn--active .topic-btn-close:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.topic-input-form {
+  flex-shrink: 0;
+}
+
+.topic-input {
+  height: 30px;
+  width: 120px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  background: transparent;
+  color: #e7e9ea;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s, width 0.2s;
+}
+
+.topic-input::placeholder {
+  color: #536471;
+}
+
+.topic-input:focus {
+  width: 160px;
+  border-style: solid;
+  border-color: #1d9bf0;
+  background: rgba(29, 155, 240, 0.06);
+  box-shadow: 0 0 0 2px rgba(29, 155, 240, 0.12);
+}
+
 /* ── Map wrap ─────────────────────────────────────────────────────────── */
 .map-wrap {
   flex: 1;
