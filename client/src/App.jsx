@@ -25,30 +25,29 @@ const FOG_BY_STYLE = {
 /** Debounce delay (ms) before fetching tweets after map movement */
 const DEBOUNCE_MS = 600
 
-/** Topic filter tabs with keyword lists for client-side filtering */
+/** Topic filter tabs — mirrors X's Explore categories */
 const TOPICS = [
-  { id: 'all',       label: 'All' },
-  { id: 'war',       label: 'War' },
-  { id: 'economics', label: 'Economics' },
-  { id: 'protests',  label: 'Protests' },
-  { id: 'events',    label: 'Events' },
-  { id: 'concerts',  label: 'Concerts' },
-  { id: 'trending',  label: 'Trending' },
+  { id: 'all',            label: 'All' },
+  { id: 'for-you',        label: 'For You' },
+  { id: 'trending',       label: 'Trending' },
+  { id: 'news',           label: 'News' },
+  { id: 'sports',         label: 'Sports' },
+  { id: 'entertainment',  label: 'Entertainment' },
+  { id: 'technology',     label: 'Technology' },
 ]
 
 const TOPIC_KEYWORDS = {
-  war: ['raid', 'shell', 'bomb', 'missile', 'shelter', 'siren', 'military', 'frontline', 'troops', 'attack', 'iron dome', 'hostage', 'conflict', 'war', 'soldier', 'reserve duty', 'convoy', 'drone', 'nuclear', 'mine', 'sapper', 'shelling', 'displaced', 'humanitarian', 'blockade', 'power grid', 'generator', 'air raid', 'combat', 'weapon', 'ceasefire', 'evacuat', 'ammunition'],
-  economics: ['dollar', 'price', 'economy', 'market', 'stock', 'rent', 'salary', 'cost', 'inflation', 'currency', 'default', 'trade', 'import', 'export', 'fund', 'startup', 'fintech', 'unicorn', 'investor', 'naira', 'ruble', 'toman', 'congestion pricing', 'factory', 'manufacturing', 'industry', 'tax', 'sanction', 'unemployment', 'wage', 'afford', 'sqft', 'real estate', 'property', 'developer', 'GDP', 'billion', 'million', '$', 'crypto', 'bitcoin', 'housing', 'AQI'],
-  protests: ['protest', 'rally', 'march', 'demand', 'demonstration', 'walkout', 'gathering', 'detained', 'hijab', 'opposition', 'activist', 'police', 'arrest', 'freedom', 'rights', 'justice', 'resist', 'censorship', 'dissident', 'violation', 'crackdown', 'suppress', 'banned', 'dismissed', 'clamp'],
-  events: ['election', 'vote', 'conference', 'ceremony', 'opening', 'launch', 'summit', 'award', 'nominee', 'golden globe', 'festival', 'fair', 'expo', 'derby', 'matchday', 'playoff', 'season', 'gaokao', 'ramadan', 'unesco', 'restoration', 'heritage', 'archaeological', 'anniversary', 'celebration', 'parade', 'lunar new year', 'bundesliga', 'inaugur', 'world cup', 'yankees', 'corinthians', 'hertha'],
-  concerts: ['concert', 'music', 'salsa', 'reggaeton', 'opera', 'theatre', 'bolshoi', 'burna boy', 'afrobeats', 'saxophone', 'musician', 'band', 'perform', 'sold out', 'berghain', 'nightlife', 'dancing', 'dj', 'mural', 'art show', 'gallery', 'art lagos', 'street art', 'poetry'],
+  'for-you': ['breaking', 'just in', 'live', 'update', 'happening', 'viral', 'thread', 'opinion', 'story', 'report', 'watch', 'listen', 'read', 'icymi'],
+  trending: ['trending', 'viral', 'breaking', '#', 'everyone', 'million', 'billion', 'record', 'history', 'first ever', 'biggest', 'shocking', 'unbelievable', 'unprecedented'],
+  news: ['breaking', 'election', 'president', 'government', 'minister', 'parliament', 'crisis', 'war', 'conflict', 'bomb', 'missile', 'protest', 'rally', 'police', 'arrest', 'sanction', 'treaty', 'summit', 'united nations', 'humanitarian', 'refugee', 'evacuate', 'ceasefire', 'troops', 'military', 'drone', 'attack', 'report', 'journalist', 'investigation'],
+  sports: ['goal', 'match', 'game', 'score', 'win', 'loss', 'champion', 'league', 'playoff', 'season', 'player', 'coach', 'team', 'stadium', 'derby', 'cup', 'world cup', 'olympics', 'bundesliga', 'yankees', 'corinthians', 'hertha', 'matchday', 'halftime', 'injury', 'transfer', 'football', 'soccer', 'basketball', 'tennis', 'cricket'],
+  entertainment: ['movie', 'film', 'series', 'album', 'concert', 'music', 'singer', 'actor', 'actress', 'award', 'grammy', 'oscar', 'emmy', 'golden globe', 'netflix', 'streaming', 'premiere', 'box office', 'celebrity', 'hollywood', 'bollywood', 'k-pop', 'afrobeats', 'opera', 'theatre', 'festival', 'sold out', 'nightlife', 'berghain', 'art show', 'gallery', 'mural', 'poetry'],
+  technology: ['ai', 'artificial intelligence', 'startup', 'tech', 'software', 'hardware', 'crypto', 'bitcoin', 'blockchain', 'fintech', 'unicorn', 'ipo', 'silicon valley', 'app', 'launch', 'developer', 'code', 'data', 'cloud', 'cybersecurity', 'hack', 'robot', 'autonomous', 'electric vehicle', 'ev', 'spacex', 'nasa', 'satellite', 'quantum', '5g', 'chip', 'semiconductor'],
 }
-
-const TRENDING_TAGS = ['#Gaza', '#Bitcoin', '#TaylorSwift', '#Elections2024', '#WorldCup']
 
 /** Filters tweet features by topic keywords or a custom keyword string. */
 function filterByTopic(features, topic) {
-  if (topic === 'all' || topic === 'trending') return features
+  if (topic === 'all') return features
   const keywords = TOPIC_KEYWORDS[topic]
   if (keywords) {
     return features.filter((f) => {
@@ -443,7 +442,6 @@ function AuthedApp() {
   const [mapStyle, setMapStyle] = useState('dark')
   const [stylePickerOpen, setStylePickerOpen] = useState(false)
   const [activeTopic, setActiveTopic] = useState('all')
-  const [trendingIndex, setTrendingIndex] = useState(0)
   const [customTopics, setCustomTopics] = useState([])
   const [topicInput, setTopicInput] = useState('')
 
@@ -456,12 +454,6 @@ function AuthedApp() {
 
   const activeTopicRef = useRef(activeTopic)
   useEffect(() => { activeTopicRef.current = activeTopic }, [activeTopic])
-
-  // Rotate trending tag every 30 seconds
-  useEffect(() => {
-    const id = setInterval(() => setTrendingIndex((i) => (i + 1) % TRENDING_TAGS.length), 30000)
-    return () => clearInterval(id)
-  }, [])
 
   const customFromRef = useRef(customFrom)
   const customToRef = useRef(customTo)
@@ -827,7 +819,7 @@ function AuthedApp() {
             className={`topic-btn ${activeTopic === t.id ? 'topic-btn--active' : ''}`}
             onClick={() => setActiveTopic(t.id)}
           >
-            {t.id === 'trending' ? TRENDING_TAGS[trendingIndex] : t.label}
+            {t.label}
           </button>
         ))}
         {customTopics.map((ct) => (
@@ -849,6 +841,7 @@ function AuthedApp() {
             </span>
           </button>
         ))}
+        <div className="topic-search-divider" />
         <form
           className="topic-input-form"
           onSubmit={(e) => {
@@ -862,10 +855,11 @@ function AuthedApp() {
             setTopicInput('')
           }}
         >
+          <span className="topic-search-icon"><SearchIcon /></span>
           <input
             className="topic-input"
             type="text"
-            placeholder="+ Add topic…"
+            placeholder="Search topics..."
             value={topicInput}
             onChange={(e) => setTopicInput(e.target.value)}
           />
