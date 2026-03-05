@@ -1,3 +1,11 @@
+/**
+ * WorldPulse Backend Server
+ *
+ * Express API that serves Mapbox configuration, handles authentication,
+ * and proxies geolocated tweet searches to the Twitter/X API v2.
+ * Falls back to curated mock data when no API token is configured.
+ */
+
 require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
@@ -42,6 +50,7 @@ app.get('/api/config', (req, res) => {
 // Query params: west, south, east, north  (bounding box floats)
 //               timeWindow  one of 1H | 3H | 24H | 7D
 // ---------------------------------------------------------------------------
+/** Converts a time window preset (e.g. "24H") into an RFC 3339 start_time for the Twitter API */
 function buildStartTime(timeWindow) {
   const hours = { '1H': 1, '3H': 3, '24H': 24, '7D': 168 }
   const h = hours[timeWindow] ?? 1
@@ -50,6 +59,7 @@ function buildStartTime(timeWindow) {
   return d.toISOString().replace(/\.\d{3}Z$/, 'Z')
 }
 
+/** Clamps a numeric value between min and max (used for bounding box validation) */
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, Number(value)))
 }
@@ -264,7 +274,6 @@ app.get('/api/tweets', async (req, res) => {
 
   // Fall back to mock data if no token is configured
   if (!process.env.X_BEARER_TOKEN) {
-    console.log('[/api/tweets] No X_BEARER_TOKEN — returning mock data')
     const tweets = generateMockTweets(...bbox, timeWindow, startTime, endTime)
     return res.json({ tweets, meta: { result_count: tweets.length, mock: true } })
   }
@@ -296,15 +305,10 @@ app.get('/api/tweets', async (req, res) => {
 
     const tweets = transformResponse(response.data)
     res.json({ tweets, meta: response.data.meta })
-  } catch (err) {
-    const status = err.response?.status ?? 500
-    const detail = err.response?.data ?? err.message
-    console.error('[/api/tweets] Twitter API error:', status, detail, '— falling back to mock data')
+  } catch {
     const tweets = generateMockTweets(...bbox, timeWindow, startTime, endTime)
     res.json({ tweets, meta: { result_count: tweets.length, mock: true } })
   }
 })
 
-app.listen(PORT, () => {
-  console.log(`WorldPulse server running on http://localhost:${PORT}`)
-})
+app.listen(PORT)

@@ -4,11 +4,14 @@ import axios from 'axios'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import './App.css'
 
+/** Available time window presets for the tweet filter toolbar */
 const TIME_WINDOWS = ['1H', '3H', '24H', '7D']
+
+/** Debounce delay (ms) before fetching tweets after map movement */
 const DEBOUNCE_MS = 600
 
 // ---------------------------------------------------------------------------
-// Icons
+// Icons — SVG icon components used across the UI
 // ---------------------------------------------------------------------------
 const XLogo = ({ size = 20 }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-label="X">
@@ -48,8 +51,10 @@ const ChevronIcon = ({ open }) => (
 )
 
 // ---------------------------------------------------------------------------
-// Helpers
+// Helpers — utility functions for avatar generation, formatting, and display
 // ---------------------------------------------------------------------------
+
+/** Gradient pairs used to generate unique avatar backgrounds per user */
 const AVATAR_GRADIENTS = [
   ['#1d9bf0', '#0057b8'],
   ['#00ba7c', '#00695c'],
@@ -59,21 +64,25 @@ const AVATAR_GRADIENTS = [
   ['#ffd400', '#e65100'],
 ]
 
+/** Produces a deterministic 32-bit hash for a string (used for avatar color selection) */
 function hashStr(s) {
   let h = 0
   for (const c of String(s || '')) h = (h * 31 + c.charCodeAt(0)) & 0xffffffff
   return h
 }
 
+/** Returns a CSS gradient string for a user's avatar based on their author ID */
 function avatarGradient(authorId) {
   const [a, b] = AVATAR_GRADIENTS[Math.abs(hashStr(authorId)) % AVATAR_GRADIENTS.length]
   return `linear-gradient(135deg, ${a}, ${b})`
 }
 
+/** Extracts the first letter of an author ID for use as an avatar initial */
 function avatarLetter(authorId) {
   return (authorId || 'U')[0].toUpperCase()
 }
 
+/** Generates deterministic fake engagement stats (likes/retweets) for display */
 function fakeStats(authorId, text) {
   const h = hashStr(String(authorId) + String(text))
   const likes = 12 + Math.abs(h) % 3200
@@ -81,11 +90,13 @@ function fakeStats(authorId, text) {
   return { likes, retweets }
 }
 
+/** Formats a number with K suffix for thousands (e.g. 1200 → "1.2K") */
 function formatNum(n) {
   if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K'
   return String(n)
 }
 
+/** Creates a debounced version of a function that delays execution by ms */
 function debounce(fn, ms) {
   let timer
   return (...args) => {
@@ -94,6 +105,7 @@ function debounce(fn, ms) {
   }
 }
 
+/** Converts an ISO timestamp to a relative time string (e.g. "5m", "2h", "3d") */
 function timeAgo(iso) {
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
@@ -104,6 +116,7 @@ function timeAgo(iso) {
   return `${Math.floor(h / 24)}d`
 }
 
+/** Escapes HTML special characters to prevent XSS in popup content */
 function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -113,13 +126,17 @@ function escapeHtml(str) {
 }
 
 // ---------------------------------------------------------------------------
-// Map source / layer helpers
+// Map source / layer helpers — Mapbox GL source and layer configuration
 // ---------------------------------------------------------------------------
 const SOURCE_ID = 'tweets'
 const CLUSTER_LAYER = 'clusters'
 const CLUSTER_COUNT_LAYER = 'cluster-count'
 const UNCLUSTERED_LAYER = 'unclustered-point'
 
+/**
+ * Registers the GeoJSON tweet source and all map layers (cluster glows,
+ * cluster circles, cluster counts, individual point glows, and tweet dots).
+ */
 function addTweetLayers(map) {
   map.addSource(SOURCE_ID, {
     type: 'geojson',
@@ -217,8 +234,10 @@ function addTweetLayers(map) {
 }
 
 // ---------------------------------------------------------------------------
-// Sidebar tweet card (React)
+// Sidebar tweet card — renders an individual tweet in the sidebar panel
 // ---------------------------------------------------------------------------
+
+/** Displays a single tweet card in the sidebar with avatar, stats, and link to X */
 function SidebarTweetCard({ tweet, index }) {
   const { text, authorId, createdAt } = tweet
   const bg = avatarGradient(authorId)
@@ -252,8 +271,10 @@ function SidebarTweetCard({ tweet, index }) {
 }
 
 // ---------------------------------------------------------------------------
-// Login screen
+// Login screen — password gate that protects the app from unauthorized access
 // ---------------------------------------------------------------------------
+
+/** Password authentication screen shown before the main app loads */
 function LoginScreen({ onAuth }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -304,8 +325,14 @@ function LoginScreen({ onAuth }) {
 }
 
 // ---------------------------------------------------------------------------
-// Component
+// App — root component that handles authentication state and routing
 // ---------------------------------------------------------------------------
+
+/**
+ * Root component. Checks for an existing session in sessionStorage,
+ * validates it against the backend, and renders either the login screen
+ * or the authenticated map application.
+ */
 export default function App() {
   const [authed, setAuthed] = useState(() => !!sessionStorage.getItem('wp_auth'))
   const [authChecked, setAuthChecked] = useState(false)
@@ -331,6 +358,11 @@ export default function App() {
   return <AuthedApp />
 }
 
+/**
+ * Main application component. Initialises the Mapbox GL globe, fetches
+ * geolocated tweets from the backend API based on the visible map bounds
+ * and selected time window, and renders the full UI (topbar, map, sidebar).
+ */
 function AuthedApp() {
   const mapContainer = useRef(null)
   const map = useRef(null)
@@ -360,7 +392,8 @@ function AuthedApp() {
   useEffect(() => { customActiveRef.current = customActive }, [customActive])
 
   // ------------------------------------------------------------------
-  // Fetch & update map source
+  // Fetch & update map source — queries the backend for tweets within
+  // the current map viewport and updates the GeoJSON source
   // ------------------------------------------------------------------
   const fetchTweets = useCallback(async () => {
     if (!map.current) return
@@ -396,7 +429,8 @@ function AuthedApp() {
   useEffect(() => { debouncedFetch.current = debounce(fetchTweets, DEBOUNCE_MS) }, [fetchTweets])
 
   // ------------------------------------------------------------------
-  // Initialise map
+  // Initialise map — fetches Mapbox token, creates the globe, registers
+  // event listeners for clusters, popups, hover labels, and map movement
   // ------------------------------------------------------------------
   useEffect(() => {
     let mounted = true
@@ -540,7 +574,7 @@ function AuthedApp() {
     if (map.current?.isStyleLoaded()) fetchTweets()
   }, [timeWindow, customActive, customFrom, customTo, fetchTweets])
 
-  // Location search via Mapbox Geocoding
+  /** Geocodes the search input via Mapbox and flies the map to the result */
   const handleSearch = (e) => {
     e.preventDefault()
     const q = searchInput.trim()

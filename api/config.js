@@ -1,3 +1,7 @@
+/**
+ * Vercel Serverless Function — /api/config
+ * Exposes the public Mapbox token to the frontend without bundling it into client source.
+ */
 module.exports = (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'GET')

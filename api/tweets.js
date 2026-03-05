@@ -1,5 +1,14 @@
+/**
+ * Vercel Serverless Function — /api/tweets
+ *
+ * Searches the Twitter/X API v2 for geolocated tweets within a map
+ * bounding box and time window. Falls back to curated mock data when
+ * no API token is configured or the API returns an error.
+ */
+
 const axios = require('axios')
 
+/** Converts a time window preset into an RFC 3339 start_time for the Twitter API */
 function buildStartTime(timeWindow) {
   const hours = { '1H': 1, '3H': 3, '24H': 24, '7D': 168 }
   const h = hours[timeWindow] ?? 1
@@ -7,10 +16,12 @@ function buildStartTime(timeWindow) {
   return d.toISOString().replace(/\.\d{3}Z$/, 'Z')
 }
 
+/** Clamps a numeric value between min and max */
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, Number(value)))
 }
 
+/** Transforms the raw Twitter API v2 response into GeoJSON Feature objects */
 function transformResponse(data) {
   if (!data.data) return []
 
@@ -128,6 +139,7 @@ const FIXED_TWEETS = [
    'Tech conference in Zhongguancun showcasing domestic AI models. The competition with the West is accelerating fast.'],
 ]
 
+/** Returns mock tweets within the bounding box filtered by time window */
 function generateMockTweets(west, south, east, north, timeWindow, startTime, endTime) {
   const w = Number(west)
   const s = Number(south)

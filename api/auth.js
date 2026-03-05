@@ -1,3 +1,7 @@
+/**
+ * Vercel Serverless Function — /api/auth
+ * Validates the site password. If no SITE_PASSWORD env var is set, access is unrestricted.
+ */
 module.exports = (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*')
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
