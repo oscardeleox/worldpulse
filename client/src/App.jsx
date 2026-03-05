@@ -638,9 +638,24 @@ function AuthedApp() {
 
         {customRangeOpen && (
           <div className="custom-range-panel">
-            <div className="custom-range-row">
+            <div className="custom-range-header">
+              <span className="custom-range-title">Custom range</span>
+              <button
+                className="custom-range-close"
+                onClick={() => setCustomRangeOpen(false)}
+                aria-label="Close"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                  <path d="M10.59 12L4.54 5.96l1.42-1.42L12 10.59l6.04-6.05 1.42 1.42L13.41 12l6.05 6.04-1.42 1.42L12 13.41l-6.04 6.05-1.42-1.42L10.59 12z" />
+                </svg>
+              </button>
+            </div>
+            <div className="custom-range-fields">
               <label className="custom-range-label">
-                <span>From</span>
+                <div className="custom-range-label-row">
+                  <span className="custom-range-dot" />
+                  <span>Start</span>
+                </div>
                 <input
                   type="datetime-local"
                   className="custom-range-input"
@@ -648,8 +663,12 @@ function AuthedApp() {
                   onChange={(e) => setCustomFrom(e.target.value)}
                 />
               </label>
+              <div className="custom-range-divider" />
               <label className="custom-range-label">
-                <span>To</span>
+                <div className="custom-range-label-row">
+                  <span className="custom-range-dot custom-range-dot--end" />
+                  <span>End</span>
+                </div>
                 <input
                   type="datetime-local"
                   className="custom-range-input"
@@ -657,13 +676,8 @@ function AuthedApp() {
                   onChange={(e) => setCustomTo(e.target.value)}
                 />
               </label>
-              <button
-                className="custom-range-apply"
-                disabled={!customFrom || !customTo}
-                onClick={() => setCustomActive(true)}
-              >
-                Apply
-              </button>
+            </div>
+            <div className="custom-range-actions">
               {customActive && (
                 <button
                   className="custom-range-clear"
@@ -677,6 +691,13 @@ function AuthedApp() {
                   Clear
                 </button>
               )}
+              <button
+                className="custom-range-apply"
+                disabled={!customFrom || !customTo}
+                onClick={() => setCustomActive(true)}
+              >
+                Apply
+              </button>
             </div>
           </div>
         )}
